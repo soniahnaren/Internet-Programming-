@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library Management</title>
+<style>
+  body{font-family:Arial,sans-serif;margin:0;display:flex;flex-direction:column;min-height:100vh}
+  header,footer{background:#001f5b;color:#fff;text-align:center;padding:18px 10px}
+  header h1{margin:0;font-size:26px}
+  header p{margin:4px 0 0;font-size:14px;color:#c9d6f2}
+  footer{font-size:14px}
+  main{flex:1;width:100%;max-width:950px;margin:auto;padding:10px;box-sizing:border-box}
+  button{background:#001f5b;color:#fff;border:none;padding:6px 12px;cursor:pointer;border-radius:3px}
+  button:hover{background:#0a3a8f}
+  h2{color:#001f5b}
+  th{background:#dfe6f5 !important}
+  table{border-collapse:collapse;width:100%;margin:8px 0}
+  td,th{border:1px solid #999;padding:5px;text-align:left}
+  th{background:#eee}
+  nav button{margin:2px}
+  input,select{margin:2px;padding:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Library Management System</h1>
+  <p>Search, borrow and manage books with ease</p>
+</header>
+
+<main>
+  <div id="app"></div>
+  <div id="content"></div>
+</main>
+
+<footer>
+  &copy; 2026 Library Management System | Contact: library@college.edu
+</footer>
+
+<script>
+// ---------- DATA (saved in browser localStorage) ----------
+var db = JSON.parse(localStorage.getItem('lib') || 'null') || {
+  users: [
+    {u:'admin',   p:'admin123', name:'Librarian',    email:'admin@lib.com', role:'admin'},
+    {u:'student', p:'1234',     name:'Demo Student', email:'stud@lib.com',  role:'user'}
+  ],
+  books: [
+    {id:1, title:'Introduction to Algorithms', author:'Cormen',  copies:3},
+    {id:2, title:'Operating System Concepts',  author:'Silberschatz', copies:2},
+    {id:3, title:'Database System Concepts',   author:'Korth',   copies:2}
+  ],
+  issues: [],     // {id,user,bookId,issued,due,returned}
+  materials: []   // {id,title,year,sem,link}
+};
+var me = null;
+var FINE_PER_DAY = 5;   // fine per late day
+var LOAN_DAYS = 14;     // days a book can be kept
+
+function save(){ localStorage.setItem('lib', JSON.stringify(db)); }
+function $(id){ return document.getElementById(id); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function addDays(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); }
+function nextId(arr){ return arr.length ? Math.max.apply(null, arr.map(function(a){return a.id;})) + 1 : 1; }
+function bookName(id){ var b=db.books.find(function(b){return b.id==id;}); return b ? b.title : '(deleted)'; }
+function fineOf(i){
+  var end = i.returned || today();
+  var late = Math.floor((new Date(end) - new Date(i.due)) / 86400000);
+  return late > 0 ? late * FINE_PER_DAY : 0;
+}
+
+// ---------- LOGIN / REGISTER ----------
+function loginPage(){
+  me = null;
+  $('content').innerHTML = '';
+  $('app').innerHTML =
+    '<h2>Login</h2>' +
+    '<input id="lu" placeholder="Username"> <input id="lp" type="password" placeholder="Password"> ' +
+    '<button onclick="login()">Login</button>' +
+    '<p>Demo: admin / admin123 &nbsp;|&nbsp; student / 1234</p>' +
+    '<h2>Register (Student)</h2>' +
+    '<input id="rn" placeholder="Full name"> <input id="re" placeholder="Email"> ' +
+    '<input id="ru" placeholder="Username"> <input id="rp" type="password" placeholder="Password"> ' +
+    '<button onclick="register()">Register</button>' +
+    '<h2>Contact Us</h2>' +
+    '<input id="cn" placeholder="Your name"> <input id="cm" placeholder="Message" size="40"> ' +
+    '<button onclick="alert(\'Thanks! Message sent.\')">Send</button>';
+}
+function login(){
+  var u = db.users.find(function(x){ return x.u==$('lu').value && x.p==$('lp').value; });
+  if(!u){ alert('Wrong username or password'); return; }
+  me = u;
+  home();
+}
+function register(){
+  var u = $('ru').value.trim();
+  if(!u || !$('rp').value || !$('rn').value){ alert('Fill all fields'); return; }
+  if(db.users.some(function(x){return x.u==u;})){ alert('Username taken'); return; }
+  db.users.push({u:u, p:$('rp').value, name:$('rn').value, email:$('re').value, role:'user'});
+  save(); alert('Registered! Please login.');
+}
+
+// ---------- HOME / NAV ----------
+function home(){
+  var nav = '<nav>Welcome, <b>' + me.name + '</b> (' + me.role + ') ';
+  if(me.role == 'admin'){
+    nav += '<button onclick="adminBooks()">Books</button>' +
+           '<button onclick="adminIssue()">Issue / Return</button>' +
+           '<button onclick="adminFines()">Fines</button>' +
+           '<button onclick="materials()">Materials</button>';
+  } else {
+    nav += '<button onclick="searchBooks()">Search Book</button>' +
+           '<button onclick="history()">My Borrow History</button>' +
+           '<button onclick="myFine()">Check Fine</button>' +
+           '<button onclick="materials()">Study Material</button>' +
+           '<button onclick="profile()">My Profile</button>';
+  }
+  nav += '<button onclick="loginPage()">Logout</button></nav><hr>';
+  $('app').innerHTML = nav;
+  me.role == 'admin' ? adminBooks() : searchBooks();
+}
+
+// ---------- BOOK SEARCH (admin + user) ----------
+function bookTable(list, admin){
+  var h = '<table><tr><th>ID</th><th>Title</th><th>Author</th><th>Copies</th>' + (admin?'<th>Action</th>':'') + '</tr>';
+  list.forEach(function(b){
+    h += '<tr><td>'+b.id+'</td><td>'+b.title+'</td><td>'+b.author+'</td><td>'+b.copies+'</td>' +
+      (admin ? '<td><button onclick="editBook('+b.id+')">Edit</button> <button onclick="delBook('+b.id+')">Delete</button></td>' : '') + '</tr>';
+  });
+  return h + '</table>';
+}
+function searchBooks(){
+  $('content').innerHTML = '<h2>Search Books</h2><input id="q" placeholder="Title or author" oninput="showFound()"><div id="res"></div>';
+  showFound();
+}
+function showFound(){
+  var q = ($('q').value || '').toLowerCase();
+  var list = db.books.filter(function(b){ return (b.title+' '+b.author).toLowerCase().indexOf(q) >= 0; });
+  $('res').innerHTML = bookTable(list, false);
+}
+
+// ---------- ADMIN: BOOKS ----------
+function adminBooks(){
+  $('content').innerHTML = '<h2>Manage Books</h2>' +
+    '<input id="bt" placeholder="Title"> <input id="ba" placeholder="Author"> <input id="bc" type="number" placeholder="Copies" style="width:80px"> ' +
+    '<button onclick="addBook()">Add Book</button>' +
+    '<h3>Search</h3><input id="q" placeholder="Title or author" oninput="showFound2()"><div id="res"></div>';
+  showFound2();
+}
+function showFound2(){
+  var q = ($('q').value || '').toLowerCase();
+  var list = db.books.filter(function(b){ return (b.title+' '+b.author).toLowerCase().indexOf(q) >= 0; });
+  $('res').innerHTML = bookTable(list, true);
+}
+function addBook(){
+  if(!$('bt').value){ alert('Enter title'); return; }
+  db.books.push({id:nextId(db.books), title:$('bt').value, author:$('ba').value, copies:+$('bc').value || 1});
+  save(); adminBooks();
+}
+function editBook(id){
+  var b = db.books.find(function(x){return x.id==id;});
+  b.title  = prompt('Title', b.title)   || b.title;
+  b.author = prompt('Author', b.author) || b.author;
+  b.copies = +prompt('Copies', b.copies);
+  save(); adminBooks();
+}
+function delBook(id){
+  if(confirm('Delete this book?')){ db.books = db.books.filter(function(b){return b.id!=id;}); save(); adminBooks(); }
+}
+
+// ---------- ADMIN: ISSUE / RETURN ----------
+function adminIssue(){
+  var h = '<h2>Issue Book</h2>' +
+    '<input id="iu" placeholder="Student username"> <input id="ib" type="number" placeholder="Book ID" style="width:90px"> ' +
+    '<button onclick="issueBook()">Issue (' + LOAN_DAYS + ' days)</button>' +
+    '<h2>All Issued Books</h2><table><tr><th>Issue ID</th><th>Student</th><th>Book</th><th>Issued</th><th>Due</th><th>Status</th><th>Fine</th><th></th></tr>';
+  db.issues.forEach(function(i){
+    h += '<tr><td>'+i.id+'</td><td>'+i.user+'</td><td>'+bookName(i.bookId)+'</td><td>'+i.issued+'</td><td>'+i.due+'</td>' +
+      '<td>'+(i.returned ? 'Returned '+i.returned : 'Issued')+'</td><td>₹'+fineOf(i)+'</td>' +
+      '<td>'+(i.returned ? '' : '<button onclick="returnBook('+i.id+')">Return</button>')+'</td></tr>';
+  });
+  $('content').innerHTML = h + '</table>';
+}
+function issueBook(){
+  var u = db.users.find(function(x){return x.u==$('iu').value && x.role=='user';});
+  var b = db.books.find(function(x){return x.id==$('ib').value;});
+  if(!u){ alert('Student not found'); return; }
+  if(!b){ alert('Book not found'); return; }
+  if(b.copies < 1){ alert('No copies available'); return; }
+  b.copies--;
+  db.issues.push({id:nextId(db.issues), user:u.u, bookId:b.id, issued:today(), due:addDays(today(), LOAN_DAYS), returned:null});
+  save(); adminIssue();
+}
+function returnBook(id){
+  var i = db.issues.find(function(x){return x.id==id;});
+  i.returned = today();
+  var b = db.books.find(function(x){return x.id==i.bookId;});
+  if(b) b.copies++;
+  save(); alert('Book returned. Fine: ₹' + fineOf(i)); adminIssue();
+}
+
+// ---------- FINES ----------
+function adminFines(){
+  var h = '<h2>Fines (₹' + FINE_PER_DAY + ' per late day)</h2><table><tr><th>Student</th><th>Book</th><th>Due</th><th>Returned</th><th>Fine</th></tr>';
+  db.issues.filter(function(i){return fineOf(i) > 0;}).forEach(function(i){
+    h += '<tr><td>'+i.user+'</td><td>'+bookName(i.bookId)+'</td><td>'+i.due+'</td><td>'+(i.returned||'Not yet')+'</td><td>₹'+fineOf(i)+'</td></tr>';
+  });
+  $('content').innerHTML = h + '</table>';
+}
+function myFine(){
+  var mine = db.issues.filter(function(i){return i.user==me.u;});
+  var total = 0;
+  var h = '<h2>My Fine</h2><table><tr><th>Book</th><th>Due</th><th>Returned</th><th>Fine</th></tr>';
+  mine.forEach(function(i){
+    var f = fineOf(i); total += f;
+    if(f > 0) h += '<tr><td>'+bookName(i.bookId)+'</td><td>'+i.due+'</td><td>'+(i.returned||'Not yet')+'</td><td>₹'+f+'</td></tr>';
+  });
+  $('content').innerHTML = h + '</table><h3>Total Fine: ₹' + total + '</h3>';
+}
+
+// ---------- USER: HISTORY & PROFILE ----------
+function history(){
+  var h = '<h2>My Borrow History</h2><table><tr><th>Book</th><th>Issue Date</th><th>Exp Date</th><th>Status</th></tr>';
+  db.issues.filter(function(i){return i.user==me.u;}).forEach(function(i){
+    h += '<tr><td>'+bookName(i.bookId)+'</td><td>'+i.issued+'</td><td>'+i.due+'</td><td>'+(i.returned ? 'Returned '+i.returned : 'Not returned')+'</td></tr>';
+  });
+  $('content').innerHTML = h + '</table>';
+}
+function profile(){
+  $('content').innerHTML = '<h2>My Profile</h2><p>Name: '+me.name+'</p><p>Email: '+me.email+'</p><p>Username: '+me.u+'</p>';
+}
+
+// ---------- STUDY MATERIAL (year / semester wise) ----------
+function materials(){
+  var admin = me.role == 'admin';
+  var h = '<h2>Study Material</h2>';
+  if(admin){
+    h += '<input id="mt" placeholder="Title"> <input id="ml" placeholder="File link (URL)"> ' +
+      '<select id="my"><option>1</option><option>2</option><option>3</option><option>4</option></select> Year ' +
+      '<select id="ms"><option>1</option><option>2</option></select> Sem ' +
+      '<button onclick="addMat()">Add Material</button><hr>';
+  }
+  h += 'Filter: Year <select id="fy" onchange="showMat()"><option value="">All</option><option>1</option><option>2</option><option>3</option><option>4</option></select> ' +
+       'Sem <select id="fs" onchange="showMat()"><option value="">All</option><option>1</option><option>2</option></select><div id="mres"></div>';
+  $('content').innerHTML = h;
+  showMat();
+}
+function showMat(){
+  var admin = me.role == 'admin', y = $('fy').value, s = $('fs').value;
+  var h = '<table><tr><th>Title</th><th>Year</th><th>Sem</th><th>Action</th></tr>';
+  db.materials.filter(function(m){ return (!y || m.year==y) && (!s || m.sem==s); }).forEach(function(m){
+    h += '<tr><td>'+m.title+'</td><td>'+m.year+'</td><td>'+m.sem+'</td><td><a href="'+m.link+'" target="_blank" download>Download</a>' +
+      (admin ? ' <button onclick="editMat('+m.id+')">Update</button> <button onclick="delMat('+m.id+')">Delete</button>' : '') + '</td></tr>';
+  });
+  $('mres').innerHTML = h + '</table>';
+}
+function addMat(){
+  if(!$('mt').value){ alert('Enter title'); return; }
+  db.materials.push({id:nextId(db.materials), title:$('mt').value, link:$('ml').value||'#', year:$('my').value, sem:$('ms').value});
+  save(); materials();
+}
+function editMat(id){
+  var m = db.materials.find(function(x){return x.id==id;});
+  m.title = prompt('Title', m.title) || m.title;
+  m.link  = prompt('Link', m.link)   || m.link;
+  m.year  = prompt('Year', m.year)   || m.year;
+  m.sem   = prompt('Semester', m.sem)|| m.sem;
+  save(); materials();
+}
+function delMat(id){
+  db.materials = db.materials.filter(function(m){return m.id!=id;}); save(); materials();
+}
+
+loginPage();
+</script>
+</body>
+</html>

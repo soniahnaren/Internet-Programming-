@@ -1,332 +1,448 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exp 3 - RoadGo Bus Booking</title>
+<title>Bus Ticket Booking</title>
 <style>
-  body { font-family: Verdana, sans-serif; margin: 0; background: #fbf7ef; color: #2a2118; font-size: 14px; }
-  header { background: #c0461b; color: #fff; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  header h1 { margin: 0 auto 0 0; font-size: 22px; }
-  button { background: #c0461b; color: #fff; border: 0; padding: 7px 12px; border-radius: 4px; cursor: pointer; margin: 2px; }
-  header button { background: #fff; color: #c0461b; }
-  .red { background: #555; }
-  main { max-width: 960px; margin: 20px auto; padding: 0 15px; }
-  form, .box { background: #fff; padding: 15px; border: 1px solid #e0d4c0; max-width: 460px; margin-bottom: 15px; }
-  input, select, textarea { width: 100%; padding: 7px; margin: 4px 0; box-sizing: border-box; }
-  table { width: 100%; border-collapse: collapse; background: #fff; margin: 10px 0; }
-  th, td { border: 1px solid #e0d4c0; padding: 6px; text-align: left; }
-  th { background: #f6e6d4; }
-  .seats { display: grid; grid-template-columns: repeat(4, 45px); gap: 6px; margin: 10px 0; }
-  .seat { padding: 8px 0; text-align: center; border: 1px solid #999; cursor: pointer; background: #fff; }
-  .seat.taken { background: #ccc; cursor: not-allowed; }
-  .seat.pick { background: #c0461b; color: #fff; }
-  .news { background: #fff3cd; padding: 8px 12px; margin-bottom: 10px; }
+  body{font-family:Arial,sans-serif;margin:0;display:flex;flex-direction:column;min-height:100vh}
+  header,footer{background:#556b2f;color:#fff;text-align:center;padding:18px 10px}
+  header h1{margin:0;font-size:26px}
+  header p{margin:4px 0 0;font-size:14px;color:#e3ebcf}
+  footer{font-size:14px}
+  main{flex:1;width:100%;max-width:950px;margin:auto;padding:10px;box-sizing:border-box}
+  nav{background:#eef1e2;padding:6px;text-align:center}
+  button{background:#556b2f;color:#fff;border:none;padding:6px 12px;cursor:pointer;border-radius:3px;margin:2px}
+  button:hover{background:#6b8e23}
+  button.red{background:#a11}
+  h2,h3{color:#556b2f}
+  .wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;margin:8px 0}
+  td,th{border:1px solid #999;padding:5px;text-align:left}
+  th{background:#e1e8cc}
+  input,select,textarea{margin:2px;padding:5px;max-width:100%;box-sizing:border-box}
+  textarea{width:100%;height:70px}
+  .box{background:#f5f7ec;padding:10px;border-left:4px solid #556b2f;margin:8px 0}
+  .msg{display:none;background:#fff3cd;border:1px solid #c9a400;padding:10px;width:100%;max-width:930px;margin:8px auto;box-sizing:border-box}
+  .seats{display:flex;flex-wrap:wrap;max-width:320px}
+  button.seat{width:44px;height:38px;margin:3px;background:#e1e8cc;color:#556b2f;border:1px solid #556b2f}
+  button.seat.sel{background:#556b2f;color:#fff}
+  button.seat.taken{background:#999;color:#fff;border-color:#999;cursor:not-allowed}
+  img.bus{max-width:100%;width:320px;border:1px solid #999}
 </style>
 </head>
 <body>
-<header><h1>RoadGo Bus</h1><nav id="nav"></nav></header>
-<main>
 
-<section id="home">
-  <div id="newsBox"></div>
-  <h2>Search Buses</h2>
-  <form onsubmit="searchBus(event)">
-    From <input id="sf" placeholder="e.g. Coimbatore" required>
-    To <input id="st" placeholder="e.g. Chennai" required>
-    Date <input type="date" id="sd" required>
-    <button>Search Buses</button>
-  </form>
-  <div id="busRes"></div>
-</section>
+<header>
+  <h1>Bus Ticket Booking</h1>
+  <p>Search buses, choose seats and travel with ease</p>
+</header>
 
-<section id="busView" hidden>
-  <h2 id="bvTitle"></h2>
-  <div class="box" id="bvInfo"></div>
-  <h3>Choose Seats</h3>
-  <div class="seats" id="seatMap"></div>
-  <form onsubmit="bookTicket(event)">
-    <div id="paxFields"></div>
-    Payment <select id="pay"><option>Card</option><option>UPI</option><option>Net Banking</option></select>
-    <p id="fareTotal"></p>
-    <button>Pay and Book</button>
-  </form>
-  <h3>Comments</h3>
-  <div id="cmtList"></div>
-  <form onsubmit="addComment(event)">
-    <textarea id="cmt" placeholder="Write a comment about this bus" required></textarea>
-    <button>Post Comment</button>
-  </form>
-</section>
+<nav id="nav"></nav>
+<div id="msg" class="msg"></div>
 
-<section id="login" hidden>
-  <h2>Login</h2>
-  <form onsubmit="login(event)">
-    <input id="lu" placeholder="Username" required>
-    <input id="lp" type="password" placeholder="Password" required>
-    <button>Login</button> <a href="#" onclick="show('forgot')">Forgot password?</a>
-    <p><small>Admin login: admin / admin123</small></p>
-  </form>
-</section>
+<main id="content"></main>
 
-<section id="forgot" hidden>
-  <h2>Forgot Password</h2>
-  <form onsubmit="resetPass(event)">
-    <input id="fu" placeholder="Username" required>
-    <input id="fe" type="email" placeholder="Registered email" required>
-    <input id="fp" type="password" placeholder="New password" required>
-    <button>Reset Password</button>
-  </form>
-</section>
-
-<section id="register" hidden>
-  <h2>Registration</h2>
-  <form onsubmit="register(event)">
-    <input id="rn" placeholder="Full name" required>
-    <input id="ru" placeholder="Username" required>
-    <input id="re" type="email" placeholder="Email" required>
-    <input id="rp" type="password" placeholder="Password" required>
-    <button>Register</button>
-  </form>
-</section>
-
-<section id="dashboard" hidden>
-  <h2>My Bookings</h2>
-  <div id="myTickets"></div>
-  <h3>Change Password</h3>
-  <form onsubmit="changePass(event)">
-    <input id="op" type="password" placeholder="Current password" required>
-    <input id="np" type="password" placeholder="New password" required>
-    <button>Change Password</button>
-  </form>
-</section>
-
-<!-- ADMIN -->
-<section id="adminBus" hidden>
-  <h2>Bus Categories</h2>
-  <form onsubmit="addCat(event)"><input id="catName" placeholder="e.g. Volvo AC, Sleeper" required><button>Add Category</button></form>
-  <div id="catList"></div>
-  <h2>Add / Update Bus</h2>
-  <form onsubmit="saveBus(event)">
-    <input type="hidden" id="bid">
-    <input id="bn" placeholder="Bus name / number" required>
-    <select id="bc"></select>
-    <input id="bf" placeholder="From" required>
-    <input id="bt" placeholder="To" required>
-    <input type="date" id="bd" required>
-    <input type="time" id="btm" required>
-    <input type="number" id="bs" placeholder="Total seats" min="4" max="48" required>
-    <input type="number" id="bfare" placeholder="Fare per seat" required>
-    <input id="bph" placeholder="Photo URL (optional)">
-    <textarea id="bdesc" placeholder="Description / tour location"></textarea>
-    <button>Save Bus</button>
-  </form>
-  <div id="busList"></div>
-</section>
-
-<section id="adminUsers" hidden>
-  <h2>Registered Users</h2><div id="userList"></div>
-  <h2>News</h2>
-  <form onsubmit="addNews(event)"><input id="newsText" placeholder="News headline" required><button>Post News</button></form>
-  <div id="newsList"></div>
-  <h2>Comments</h2><div id="allCmts"></div>
-</section>
-
-<section id="report" hidden>
-  <h2>Booking Report</h2>
-  <div id="repBox"></div>
-  <button onclick="window.print()">Print Report</button>
-</section>
-</main>
+<footer>
+  &copy; 2026 Bus Ticket Booking | Support: help@busbooking.com
+</footer>
 
 <script>
-const db = {
-  get: (k, d) => JSON.parse(localStorage.getItem(k)) ?? d,
-  set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+// ---------- DATA (saved in browser localStorage) ----------
+function today(){ return new Date().toISOString().slice(0,10); }
+function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0,10); }
+
+var db = JSON.parse(localStorage.getItem('bus') || 'null') || {
+  users: [
+    {u:'admin',   p:'admin123', name:'Administrator', email:'admin@busbooking.com', phone:'', role:'admin'},
+    {u:'student', p:'1234',     name:'Demo Passenger', email:'user@mail.com',       phone:'9999999999', role:'user'}
+  ],
+  categories: ['Volvo', 'Sleeper Coach', 'Coach'],
+  buses: [
+    {id:1, name:'Express 101', cat:'Volvo',         from:'Coimbatore', to:'Chennai',    date:addDays(today(),2), time:'21:30', price:900, seats:20, photo:'', desc:'Air conditioned Volvo with reclining seats and charging points.'},
+    {id:2, name:'Night Rider', cat:'Sleeper Coach', from:'Bangalore',  to:'Coimbatore', date:addDays(today(),3), time:'22:45', price:1100, seats:16, photo:'', desc:'Sleeper coach with blankets and pillows.'},
+    {id:3, name:'City Link',   cat:'Coach',         from:'Coimbatore', to:'Madurai',    date:addDays(today(),2), time:'07:15', price:350, seats:24, photo:'', desc:'Comfortable day coach with regular stops.'}
+  ],
+  bookings: [],   // {id,user,busId,seats:[..],passenger,age,phone,total,status,booked}
+  comments: [],   // {id,busId,user,text,when}
+  news: [{id:1, title:'Welcome', text:'Online booking is now open. Book your seats in a few clicks.', date:today()}]
 };
-const $ = id => document.getElementById(id);
-const today = () => new Date().toISOString().slice(0, 10);
+var me = null;
+var selected = [];
 
-if (!db.get('bus_cats')) db.set('bus_cats', ['Volvo AC', 'Sleeper Coach', 'Seater Coach']);
-if (!db.get('bus_list')) db.set('bus_list', [
-  { id: 1, name: 'TN-38 Volvo Express', cat: 'Volvo AC', from: 'Coimbatore', to: 'Chennai', date: today(), time: '21:30', seats: 32, fare: 950, photo: '', desc: 'Night service with charging points and water bottle.' },
-  { id: 2, name: 'Kovai Sleeper', cat: 'Sleeper Coach', from: 'Coimbatore', to: 'Bangalore', date: today(), time: '22:00', seats: 24, fare: 1100, photo: '', desc: 'Berths with blanket.' }
-]);
-if (!db.get('bus_news')) db.set('bus_news', ['New Volvo service added on the Coimbatore - Chennai route.']);
-let me = db.get('bus_session', null), cur = null, picked = [];
+function save(){ localStorage.setItem('bus', JSON.stringify(db)); }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function nextId(arr){ return arr.length ? Math.max.apply(null, arr.map(function(a){return a.id;})) + 1 : 1; }
+function getBus(id){ return db.buses.find(function(b){return b.id==id;}); }
+function taken(busId){
+  var t = [];
+  db.bookings.forEach(function(b){ if(b.busId==busId && b.status=='Booked') t = t.concat(b.seats); });
+  return t;
+}
+function freeSeats(b){ return b.seats - taken(b.id).length; }
 
-function show(id) {
-  document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== id);
-  if (window['r_' + id]) window['r_' + id]();
+// ---------- MESSAGES (in-page, work even where pop-ups are blocked) ----------
+var msgTimer = null, pending = null;
+function notify(text){
+  var m = $('msg'); m.textContent = text; m.style.display = 'block';
+  window.scrollTo(0, 0);
+  clearTimeout(msgTimer); msgTimer = setTimeout(function(){ m.style.display = 'none'; }, 8000);
 }
-function nav() {
-  let b = [['home', 'Search']];
-  if (!me) b.push(['login', 'Login'], ['register', 'Register']);
-  else if (me.role === 'admin') b.push(['adminBus', 'Buses'], ['adminUsers', 'Users & News'], ['report', 'Report']);
-  else b.push(['dashboard', 'My Bookings']);
-  $('nav').innerHTML = b.map(x => `<button onclick="show('${x[0]}')">${x[1]}</button>`).join('') +
-    (me ? `<button onclick="logout()">Logout</button>` : '');
+function askConfirm(text, fn){
+  pending = fn; clearTimeout(msgTimer);
+  var m = $('msg'); m.innerHTML = esc(text) + ' <button onclick="runPending(true)">Yes</button><button class="red" onclick="runPending(false)">No</button>';
+  m.style.display = 'block'; window.scrollTo(0, 0);
 }
+function runPending(yes){ $('msg').style.display = 'none'; var f = pending; pending = null; if(yes && f) f(); }
 
-// ---------- login module ----------
-function register(e) {
-  e.preventDefault();
-  const users = db.get('bus_users', []);
-  if (users.find(u => u.user === $('ru').value)) return alert('Username already taken');
-  users.push({ name: $('rn').value, user: $('ru').value, email: $('re').value, pass: $('rp').value });
-  db.set('bus_users', users); alert('Registered. Please login.'); e.target.reset(); show('login');
+// ---------- NAVIGATION ----------
+function renderNav(){
+  var h = '<button onclick="searchPage()">Search Buses</button><button onclick="newsPage()">News</button> | ';
+  if(!me){
+    h += '<button onclick="loginPage()">Login</button><button onclick="registerPage()">Register</button>';
+  } else if(me.role == 'admin'){
+    h += '<button onclick="adminCategories()">Categories</button>' +
+         '<button onclick="adminBuses()">Buses</button>' +
+         '<button onclick="adminBookings()">Bookings</button>' +
+         '<button onclick="adminUsers()">Users</button>' +
+         '<button onclick="adminNews()">News</button>' +
+         '<button onclick="adminComments()">Comments</button>' +
+         '<button onclick="adminReport()">Reports</button>' +
+         '<button onclick="changePwPage()">Change Password</button>' +
+         '<button onclick="logout()">Logout (' + esc(me.u) + ')</button>';
+  } else {
+    h += '<button onclick="myBookings()">My Bookings</button>' +
+         '<button onclick="changePwPage()">Change Password</button>' +
+         '<button onclick="logout()">Logout (' + esc(me.u) + ')</button>';
+  }
+  $('nav').innerHTML = h;
 }
-function login(e) {
-  e.preventDefault();
-  const u = $('lu').value, p = $('lp').value;
-  if (u === 'admin' && p === 'admin123') me = { user: 'admin', role: 'admin' };
-  else if (db.get('bus_users', []).find(x => x.user === u && x.pass === p)) me = { user: u, role: 'user' };
-  else return alert('Wrong username or password');
-  db.set('bus_session', me); e.target.reset(); nav(); show(me.role === 'admin' ? 'adminBus' : 'home');
-}
-function logout() { me = null; localStorage.removeItem('bus_session'); nav(); show('home'); }
-function resetPass(e) {
-  e.preventDefault();
-  const users = db.get('bus_users', []);
-  const u = users.find(x => x.user === $('fu').value && x.email === $('fe').value);
-  if (!u) return alert('Username and email do not match');
-  u.pass = $('fp').value; db.set('bus_users', users); alert('Password reset. Please login.'); show('login');
-}
-function changePass(e) {
-  e.preventDefault();
-  const users = db.get('bus_users', []);
-  const u = users.find(x => x.user === me.user);
-  if (u.pass !== $('op').value) return alert('Current password is wrong');
-  u.pass = $('np').value; db.set('bus_users', users); e.target.reset(); alert('Password changed');
-}
+function logout(){ me = null; renderNav(); searchPage(); }
 
-// ---------- search & seats ----------
-const takenSeats = busId => db.get('bus_tickets', []).filter(t => t.busId === busId && t.status === 'Booked').flatMap(t => t.seats);
-function r_home() {
-  $('newsBox').innerHTML = db.get('bus_news', []).map(n => `<div class="news">${n}</div>`).join('');
+// ---------- LOGIN / REGISTER / PASSWORDS ----------
+function loginPage(){
+  $('content').innerHTML = '<h2>Login</h2>' +
+    '<input id="lu" placeholder="Username"><br><input id="lp" type="password" placeholder="Password"><br>' +
+    '<button onclick="login()">Login</button><button onclick="forgotPage()">Forgot Password</button>' +
+    '<p>Demo: admin / admin123 &nbsp;|&nbsp; student / 1234</p>';
 }
-function searchBus(e) {
-  e.preventDefault();
-  const f = $('sf').value.toLowerCase(), t = $('st').value.toLowerCase(), d = $('sd').value;
-  const res = db.get('bus_list', []).filter(b => b.from.toLowerCase() === f && b.to.toLowerCase() === t && b.date === d);
-  $('busRes').innerHTML = res.length ? '<table><tr><th>Bus</th><th>Type</th><th>Time</th><th>Fare</th><th>Seats left</th><th></th></tr>' +
-    res.map(b => `<tr><td>${b.name}</td><td>${b.cat}</td><td>${b.time}</td><td>Rs. ${b.fare}</td><td>${b.seats - takenSeats(b.id).length}</td>
-    <td><button onclick="openBus(${b.id})">View Seats</button></td></tr>`).join('') + '</table>' : '<p>No buses found for this route and date.</p>';
+function login(){
+  var u = db.users.find(function(x){ return x.u==$('lu').value && x.p==$('lp').value; });
+  if(!u){ notify('Wrong username or password'); return; }
+  me = u; renderNav();
+  me.role == 'admin' ? adminReport() : searchPage();
 }
-function openBus(id) {
-  cur = db.get('bus_list', []).find(b => b.id === id); picked = [];
-  $('bvTitle').textContent = cur.name;
-  $('bvInfo').innerHTML = (cur.photo ? `<img src="${cur.photo}" style="max-width:100%">` : '') +
-    `<p>${cur.cat} | ${cur.from} to ${cur.to} | ${cur.date} ${cur.time}</p><p>${cur.desc}</p>`;
-  drawSeats(); drawComments(); show('busView');
+function registerPage(){
+  $('content').innerHTML = '<h2>Register</h2>' +
+    '<input id="rn" placeholder="Full name"><br><input id="re" placeholder="Email"><br>' +
+    '<input id="rph" placeholder="Phone"><br><input id="ru" placeholder="Username"><br>' +
+    '<input id="rp" type="password" placeholder="Password"><br><button onclick="register()">Register</button>';
 }
-function drawSeats() {
-  const taken = takenSeats(cur.id);
-  let html = '';
-  for (let s = 1; s <= cur.seats; s++)
-    html += `<div class="seat ${taken.includes(s) ? 'taken' : ''} ${picked.includes(s) ? 'pick' : ''}" onclick="pickSeat(${s})">${s}</div>`;
-  $('seatMap').innerHTML = html;
-  $('paxFields').innerHTML = picked.map(s => `<b>Seat ${s}</b><input placeholder="Passenger name" required><input type="number" placeholder="Age" required>`).join('');
-  $('fareTotal').textContent = picked.length ? `Total: Rs. ${picked.length * cur.fare}` : 'Select seats above';
+function register(){
+  var u = $('ru').value.trim();
+  if(!u || !$('rp').value || !$('rn').value){ notify('Fill name, username and password'); return; }
+  if(db.users.some(function(x){return x.u==u;})){ notify('Username already taken'); return; }
+  db.users.push({u:u, p:$('rp').value, name:$('rn').value, email:$('re').value, phone:$('rph').value, role:'user'});
+  save(); notify('Registered successfully. Please login.'); loginPage();
 }
-function pickSeat(s) {
-  if (takenSeats(cur.id).includes(s)) return;
-  picked = picked.includes(s) ? picked.filter(x => x !== s) : [...picked, s];
-  drawSeats();
+function forgotPage(){
+  $('content').innerHTML = '<h2>Forgot Password</h2><p>Enter your username and registered email to set a new password.</p>' +
+    '<input id="fu" placeholder="Username"><br><input id="fe" placeholder="Registered email"><br>' +
+    '<input id="fp" type="password" placeholder="New password"><br><button onclick="forgot()">Reset Password</button>';
 }
-function bookTicket(e) {
-  e.preventDefault();
-  if (!me || me.role !== 'user') return alert('Please login as a user to book');
-  if (!picked.length) return alert('Select at least one seat');
-  const inputs = [...$('paxFields').querySelectorAll('input')];
-  const pax = picked.map((s, i) => ({ seat: s, name: inputs[i * 2].value, age: inputs[i * 2 + 1].value }));
-  const t = db.get('bus_tickets', []);
-  t.push({ id: Date.now(), user: me.user, busId: cur.id, seats: picked, pax, amount: picked.length * cur.fare, pay: $('pay').value, status: 'Booked', bookedOn: today() });
-  db.set('bus_tickets', t);
-  alert('Payment successful. Ticket booked. Confirmation email sent.');
-  show('dashboard');
+function forgot(){
+  var u = db.users.find(function(x){ return x.u==$('fu').value && x.email==$('fe').value && x.email; });
+  if(!u){ notify('Username and email do not match'); return; }
+  if(!$('fp').value){ notify('Enter a new password'); return; }
+  u.p = $('fp').value; save(); notify('Password reset. Please login.'); loginPage();
 }
-function r_dashboard() {
-  const buses = db.get('bus_list', []);
-  const mine = db.get('bus_tickets', []).filter(t => t.user === me.user);
-  $('myTickets').innerHTML = mine.length ? '<table><tr><th>Ticket</th><th>Bus</th><th>Date</th><th>Seats</th><th>Amount</th><th>Status</th><th></th></tr>' +
-    mine.map(t => { const b = buses.find(x => x.id === t.busId) || {};
-      return `<tr><td>${t.id}</td><td>${b.name}</td><td>${b.date} ${b.time}</td><td>${t.seats.join(', ')}</td><td>Rs. ${t.amount}</td><td>${t.status}</td>
-      <td>${t.status === 'Booked' ? `<button class="red" onclick="cancelTicket(${t.id})">Cancel</button>` : ''}</td></tr>`; }).join('') + '</table>' : '<p>No bookings yet.</p>';
+function changePwPage(){
+  $('content').innerHTML = '<h2>Change Password</h2>' +
+    '<input id="co" type="password" placeholder="Current password"><br>' +
+    '<input id="cn" type="password" placeholder="New password"><br><button onclick="changePw()">Change Password</button>';
 }
-function cancelTicket(id) {
-  if (!confirm('Cancel this ticket?')) return;
-  const t = db.get('bus_tickets', []);
-  t.find(x => x.id === id).status = 'Cancelled';
-  db.set('bus_tickets', t); r_dashboard();
+function changePw(){
+  if($('co').value != me.p){ notify('Current password is wrong'); return; }
+  if(!$('cn').value){ notify('Enter a new password'); return; }
+  me.p = $('cn').value; save(); notify('Password changed'); changePwPage();
 }
 
-// ---------- comments ----------
-function drawComments() {
-  const c = db.get('bus_comments', []).filter(x => x.busId === cur.id);
-  $('cmtList').innerHTML = c.length ? c.map(x => `<p><b>${x.user}:</b> ${x.text}</p>`).join('') : '<p>No comments yet.</p>';
-}
-function addComment(e) {
-  e.preventDefault();
-  if (!me) return alert('Login to comment');
-  const c = db.get('bus_comments', []);
-  c.push({ id: Date.now(), busId: cur.id, user: me.user, text: $('cmt').value });
-  db.set('bus_comments', c); e.target.reset(); drawComments();
-}
-
-// ---------- admin ----------
-function r_adminBus() {
-  const cats = db.get('bus_cats', []);
-  $('catList').innerHTML = cats.map((c, i) => `${c} <button class="red" onclick="delCat(${i})">x</button>`).join(' | ');
-  $('bc').innerHTML = cats.map(c => `<option>${c}</option>`).join('');
-  $('busList').innerHTML = '<table><tr><th>Bus</th><th>Type</th><th>Route</th><th>Date</th><th>Seats</th><th></th></tr>' +
-    db.get('bus_list', []).map(b => `<tr><td>${b.name}</td><td>${b.cat}</td><td>${b.from} - ${b.to}</td><td>${b.date} ${b.time}</td>
-    <td>${b.seats - takenSeats(b.id).length}/${b.seats}</td><td><button onclick="editBus(${b.id})">Edit</button>
-    <button class="red" onclick="delBus(${b.id})">Delete</button></td></tr>`).join('') + '</table>';
-}
-function addCat(e) { e.preventDefault(); const c = db.get('bus_cats', []); c.push($('catName').value); db.set('bus_cats', c); e.target.reset(); r_adminBus(); }
-function delCat(i) { const c = db.get('bus_cats', []); c.splice(i, 1); db.set('bus_cats', c); r_adminBus(); }
-const busFields = { bn: 'name', bc: 'cat', bf: 'from', bt: 'to', bd: 'date', btm: 'time', bs: 'seats', bfare: 'fare', bph: 'photo', bdesc: 'desc' };
-function saveBus(e) {
-  e.preventDefault();
-  const list = db.get('bus_list', []), data = {};
-  for (const f in busFields) data[busFields[f]] = $(f).value;
-  data.seats = +data.seats; data.fare = +data.fare;
-  if ($('bid').value) Object.assign(list.find(b => b.id == $('bid').value), data);
-  else list.push({ id: Date.now(), ...data });
-  db.set('bus_list', list); e.target.reset(); $('bid').value = ''; r_adminBus();
-}
-function editBus(id) {
-  const b = db.get('bus_list', []).find(x => x.id === id);
-  $('bid').value = id; for (const f in busFields) $(f).value = b[busFields[f]];
-}
-function delBus(id) { if (confirm('Delete bus?')) { db.set('bus_list', db.get('bus_list', []).filter(b => b.id !== id)); r_adminBus(); } }
-
-function r_adminUsers() {
-  const users = db.get('bus_users', []);
-  $('userList').innerHTML = '<table><tr><th>Name</th><th>Username</th><th>Email</th><th></th></tr>' +
-    users.map(u => `<tr><td>${u.name}</td><td>${u.user}</td><td>${u.email}</td><td><button class="red" onclick="delUser('${u.user}')">Remove</button></td></tr>`).join('') + '</table>';
-  $('newsList').innerHTML = db.get('bus_news', []).map((n, i) => `<p>${n} <button class="red" onclick="delNews(${i})">Delete</button></p>`).join('');
-  $('allCmts').innerHTML = db.get('bus_comments', []).map(c => `<p>${c.user}: ${c.text} <button class="red" onclick="delCmt(${c.id})">Delete</button></p>`).join('') || '<p>No comments.</p>';
-}
-function delUser(u) { db.set('bus_users', db.get('bus_users', []).filter(x => x.user !== u)); r_adminUsers(); }
-function addNews(e) { e.preventDefault(); const n = db.get('bus_news', []); n.unshift($('newsText').value); db.set('bus_news', n); e.target.reset(); r_adminUsers(); }
-function delNews(i) { const n = db.get('bus_news', []); n.splice(i, 1); db.set('bus_news', n); r_adminUsers(); }
-function delCmt(id) { db.set('bus_comments', db.get('bus_comments', []).filter(c => c.id !== id)); r_adminUsers(); }
-
-function r_report() {
-  const t = db.get('bus_tickets', []);
-  const rows = db.get('bus_list', []).map(b => {
-    const bt = t.filter(x => x.busId === b.id && x.status === 'Booked');
-    return { name: b.name, tickets: bt.length, seats: bt.reduce((s, x) => s + x.seats.length, 0), revenue: bt.reduce((s, x) => s + x.amount, 0) };
+// ---------- NEWS (public) ----------
+function newsPage(){
+  var h = '<h2>News</h2>';
+  db.news.slice().reverse().forEach(function(n){
+    h += '<div class="box"><b>' + esc(n.title) + '</b> (' + n.date + ')<br>' + esc(n.text) + '</div>';
   });
-  $('repBox').innerHTML = `<p>Users: ${db.get('bus_users', []).length} | Bookings: ${t.filter(x => x.status === 'Booked').length} | Cancelled: ${t.filter(x => x.status === 'Cancelled').length}</p>` +
-    '<table><tr><th>Bus</th><th>Tickets</th><th>Seats sold</th><th>Revenue</th></tr>' +
-    rows.map(r => `<tr><td>${r.name}</td><td>${r.tickets}</td><td>${r.seats}</td><td>Rs. ${r.revenue}</td></tr>`).join('') +
-    `<tr><th>Total</th><th></th><th></th><th>Rs. ${rows.reduce((s, r) => s + r.revenue, 0)}</th></tr></table>`;
+  $('content').innerHTML = h + (db.news.length ? '' : '<p>No news yet.</p>');
 }
 
-nav(); show('home');
+// ---------- SEARCH BUSES ----------
+function searchPage(){
+  $('content').innerHTML = '<h2>Search Buses</h2>' +
+    '<input id="sf" placeholder="From"> <input id="st" placeholder="To"> ' +
+    '<input id="sd" type="date" min="' + today() + '"> ' +
+    '<select id="stm"><option value="">Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Night</option></select> ' +
+    '<button onclick="runSearch()">Search</button><div id="res"></div>';
+  runSearch();
+}
+function timeOfDay(t){
+  var h = +t.slice(0,2);
+  return h >= 5 && h < 12 ? 'Morning' : h >= 12 && h < 17 ? 'Afternoon' : h >= 17 && h < 21 ? 'Evening' : 'Night';
+}
+function runSearch(){
+  var f = $('sf').value.toLowerCase(), t = $('st').value.toLowerCase(), d = $('sd').value, tm = $('stm').value;
+  var list = db.buses.filter(function(b){
+    return b.date >= today() && b.from.toLowerCase().indexOf(f) >= 0 && b.to.toLowerCase().indexOf(t) >= 0 &&
+           (!d || b.date == d) && (!tm || timeOfDay(b.time) == tm);
+  });
+  var h = '<div class="wrap"><table><tr><th>Bus</th><th>Category</th><th>Route</th><th>Date</th><th>Time</th><th>Fare</th><th>Seats left</th><th></th></tr>';
+  list.forEach(function(b){
+    h += '<tr><td>' + esc(b.name) + '</td><td>' + esc(b.cat) + '</td><td>' + esc(b.from) + ' to ' + esc(b.to) + '</td><td>' + b.date + '</td><td>' + b.time +
+         '</td><td>Rs. ' + b.price + '</td><td>' + freeSeats(b) + ' / ' + b.seats + '</td><td><button onclick="viewBus(' + b.id + ')">View / Book</button></td></tr>';
+  });
+  $('res').innerHTML = h + '</table></div>' + (list.length ? '' : '<p>No buses found.</p>');
+}
+
+// ---------- BUS DETAILS, SEAT SELECTION, BOOKING, COMMENTS ----------
+function viewBus(id){
+  var b = getBus(id); selected = [];
+  var h = '<h2>' + esc(b.name) + ' (' + esc(b.cat) + ')</h2>' +
+    (b.photo ? '<img class="bus" src="' + esc(b.photo) + '" alt="Bus photo"><br>' : '') +
+    '<p>' + esc(b.from) + ' to ' + esc(b.to) + ' | ' + b.date + ' at ' + b.time + ' | Rs. ' + b.price + ' per seat</p>' +
+    '<p>' + esc(b.desc) + '</p>' +
+    '<h3>Select Seats</h3><div class="seats" id="seats"></div>' +
+    '<div class="box" id="selinfo"></div>' +
+    '<h3>Passenger Details</h3>' +
+    '<input id="pn" placeholder="Passenger name" value="' + (me ? esc(me.name) : '') + '"><br>' +
+    '<input id="pa" type="number" min="1" placeholder="Age" style="width:90px"><br>' +
+    '<input id="pp" placeholder="Phone" value="' + (me ? esc(me.phone) : '') + '"><br>' +
+    '<h3>Payment (demo only)</h3>' +
+    '<input id="cc" placeholder="Card number" maxlength="19"><br>' +
+    '<button onclick="confirmBooking(' + id + ')">Pay and Confirm Booking</button>' +
+    '<h3>Comments</h3><div id="cm"></div>';
+  if(me && me.role == 'user'){
+    h += '<textarea id="ct" placeholder="Write a comment about this bus"></textarea><br><button onclick="postComment(' + id + ')">Post Comment</button>';
+  } else {
+    h += '<p>Login as a passenger to book or comment.</p>';
+  }
+  $('content').innerHTML = h;
+  renderSeats(id); renderComments(id);
+}
+function renderSeats(id){
+  var b = getBus(id), t = taken(id), h = '';
+  for(var n = 1; n <= b.seats; n++){
+    var cls = t.indexOf(n) >= 0 ? 'seat taken' : selected.indexOf(n) >= 0 ? 'seat sel' : 'seat';
+    h += '<button class="' + cls + '" ' + (t.indexOf(n) >= 0 ? 'disabled' : 'onclick="toggleSeat(' + id + ',' + n + ')"') + '>' + n + '</button>';
+  }
+  $('seats').innerHTML = h;
+  $('selinfo').textContent = selected.length ? 'Seats: ' + selected.join(', ') + ' | Total: Rs. ' + (selected.length * b.price)
+                                             : 'No seats selected. Grey seats are already booked.';
+}
+function toggleSeat(id, n){
+  var i = selected.indexOf(n);
+  if(i >= 0) selected.splice(i, 1); else selected.push(n);
+  selected.sort(function(a, b){ return a - b; });
+  renderSeats(id);
+}
+function confirmBooking(id){
+  var b = getBus(id);
+  if(!me){ notify('Please login to book tickets'); loginPage(); return; }
+  if(me.role != 'user'){ notify('Please login as a passenger to book'); return; }
+  if(!selected.length){ notify('Select at least one seat'); return; }
+  if(!$('pn').value.trim() || !$('pa').value || !$('pp').value.trim()){ notify('Fill passenger name, age and phone'); return; }
+  if($('cc').value.replace(/\D/g, '').length < 12){ notify('Enter a valid card number (demo payment, nothing is stored)'); return; }
+  var t = taken(id);
+  if(selected.some(function(s){ return t.indexOf(s) >= 0; })){ notify('Some seats were just booked. Choose again.'); selected = []; renderSeats(id); return; }
+  db.bookings.push({id:nextId(db.bookings), user:me.u, busId:id, seats:selected.slice(), passenger:$('pn').value.trim(), age:$('pa').value, phone:$('pp').value.trim(),
+                    total:selected.length * b.price, status:'Booked', booked:today()});
+  save(); selected = [];
+  myBookings();
+  notify('Payment successful. Booking confirmed. A confirmation email has been sent to ' + (me.email || 'your email') + '.');
+}
+function renderComments(id){
+  var list = db.comments.filter(function(c){ return c.busId == id; });
+  var h = '';
+  list.forEach(function(c){ h += '<div class="box"><b>' + esc(c.user) + '</b> (' + c.when + '): ' + esc(c.text) + '</div>'; });
+  $('cm').innerHTML = h || '<p>No comments yet.</p>';
+}
+function postComment(id){
+  var t = $('ct').value.trim();
+  if(!t){ notify('Write a comment first'); return; }
+  db.comments.push({id:nextId(db.comments), busId:id, user:me.u, text:t, when:today()});
+  save(); $('ct').value = ''; renderComments(id); notify('Comment posted');
+}
+
+// ---------- USER: MY BOOKINGS / CANCEL ----------
+function bookingTable(list, admin){
+  var h = '<div class="wrap"><table><tr><th>ID</th>' + (admin ? '<th>User</th>' : '') +
+          '<th>Bus</th><th>Route</th><th>Date / Time</th><th>Seats</th><th>Passenger</th><th>Total</th><th>Status</th><th>Action</th></tr>';
+  list.forEach(function(k){
+    var b = getBus(k.busId) || {name:'(deleted)', from:'-', to:'-', date:'-', time:''};
+    h += '<tr><td>' + k.id + '</td>' + (admin ? '<td>' + esc(k.user) + '</td>' : '') + '<td>' + esc(b.name) + '</td><td>' + esc(b.from) + ' to ' + esc(b.to) + '</td><td>' + b.date + ' ' + b.time +
+         '</td><td>' + k.seats.join(', ') + '</td><td>' + esc(k.passenger) + ' (' + esc(k.age) + ')</td><td>Rs. ' + k.total + '</td><td>' + k.status + '</td><td>' +
+         (k.status == 'Booked' ? '<button class="red" onclick="cancelBooking(' + k.id + ')">Cancel</button>' : '') + '</td></tr>';
+  });
+  return h + '</table></div>';
+}
+function myBookings(){
+  var list = db.bookings.filter(function(k){ return k.user == me.u; });
+  $('content').innerHTML = '<h2>My Booking History</h2>' + (list.length ? bookingTable(list, false) : '<p>No bookings yet.</p>');
+}
+function cancelBooking(id){
+  askConfirm('Cancel booking #' + id + '? The seats will be released.', function(){
+    db.bookings.find(function(k){ return k.id == id; }).status = 'Cancelled';
+    save(); notify('Booking cancelled');
+    me.role == 'admin' ? adminBookings() : myBookings();
+  });
+}
+
+// ---------- ADMIN: BUS CATEGORIES ----------
+function adminCategories(){
+  var h = '<h2>Bus Categories</h2><input id="nc" placeholder="New category (e.g. Volvo)"> <button onclick="addCat()">Add Category</button>' +
+          '<div class="wrap"><table><tr><th>Category</th><th>Buses</th><th></th></tr>';
+  db.categories.forEach(function(c, k){
+    var n = db.buses.filter(function(b){ return b.cat == c; }).length;
+    h += '<tr><td>' + esc(c) + '</td><td>' + n + '</td><td><button class="red" onclick="delCat(' + k + ')">Delete</button></td></tr>';
+  });
+  $('content').innerHTML = h + '</table></div>';
+}
+function addCat(){
+  var c = $('nc').value.trim();
+  if(!c){ notify('Enter a category name'); return; }
+  if(db.categories.indexOf(c) >= 0){ notify('Category already exists'); return; }
+  db.categories.push(c); save(); adminCategories(); notify('Category added');
+}
+function delCat(k){
+  var c = db.categories[k];
+  if(db.buses.some(function(b){ return b.cat == c; })){ notify('Cannot delete: buses use this category'); return; }
+  askConfirm('Delete category ' + c + '?', function(){ db.categories.splice(k, 1); save(); adminCategories(); });
+}
+
+// ---------- ADMIN: BUSES (add / update / delete) ----------
+function adminBuses(){
+  var h = '<h2>Manage Buses</h2><button onclick="busForm(0)">Add New Bus</button>' +
+          '<div class="wrap"><table><tr><th>ID</th><th>Bus</th><th>Category</th><th>Route</th><th>Date / Time</th><th>Fare</th><th>Seats</th><th>Action</th></tr>';
+  db.buses.forEach(function(b){
+    h += '<tr><td>' + b.id + '</td><td>' + esc(b.name) + '</td><td>' + esc(b.cat) + '</td><td>' + esc(b.from) + ' to ' + esc(b.to) + '</td><td>' + b.date + ' ' + b.time +
+         '</td><td>Rs. ' + b.price + '</td><td>' + freeSeats(b) + ' free / ' + b.seats + '</td><td><button onclick="busForm(' + b.id + ')">Update</button>' +
+         '<button class="red" onclick="delBus(' + b.id + ')">Delete</button></td></tr>';
+  });
+  $('content').innerHTML = h + '</table></div>';
+}
+function busForm(id){
+  var b = id ? getBus(id) : {name:'', cat:db.categories[0] || '', from:'', to:'', date:today(), time:'08:00', price:500, seats:20, photo:'', desc:''};
+  var opts = db.categories.map(function(c){ return '<option' + (c == b.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
+  $('content').innerHTML = '<h2>' + (id ? 'Update Bus' : 'Add Bus') + '</h2>' +
+    'Bus name:<br><input id="bn" value="' + esc(b.name) + '"><br>' +
+    'Category:<br><select id="bc">' + opts + '</select><br>' +
+    'From:<br><input id="bf" value="' + esc(b.from) + '"><br>' +
+    'To:<br><input id="bt" value="' + esc(b.to) + '"><br>' +
+    'Date:<br><input id="bd" type="date" value="' + b.date + '"><br>' +
+    'Time:<br><input id="btm" type="time" value="' + b.time + '"><br>' +
+    'Fare per seat (Rs.):<br><input id="bp" type="number" min="0" value="' + b.price + '"><br>' +
+    'Total seats:<br><input id="bs" type="number" min="1" value="' + b.seats + '"><br>' +
+    'Photo link (URL, optional):<br><input id="bph" size="40" value="' + esc(b.photo) + '"><br>' +
+    'Description:<br><textarea id="bde">' + esc(b.desc) + '</textarea><br>' +
+    '<button onclick="saveBus(' + id + ')">Save</button><button class="red" onclick="adminBuses()">Back</button>';
+}
+function saveBus(id){
+  var o = {name:$('bn').value.trim(), cat:$('bc').value, from:$('bf').value.trim(), to:$('bt').value.trim(), date:$('bd').value, time:$('btm').value,
+           price:+$('bp').value, seats:+$('bs').value, photo:$('bph').value.trim(), desc:$('bde').value};
+  if(!o.name || !o.from || !o.to || !o.date || !o.time || !o.seats){ notify('Fill name, route, date, time and seats'); return; }
+  if(id){
+    var maxSeat = Math.max.apply(null, [0].concat(taken(id)));
+    if(o.seats < maxSeat){ notify('Seat ' + maxSeat + ' is already booked, so total seats cannot be less than that'); return; }
+    Object.assign(getBus(id), o);
+  } else {
+    o.id = nextId(db.buses); db.buses.push(o);
+  }
+  save(); adminBuses(); notify('Bus saved');
+}
+function delBus(id){
+  if(taken(id).length){ notify('Cannot delete: this bus has active bookings. Cancel them first.'); return; }
+  askConfirm('Delete this bus?', function(){
+    db.buses = db.buses.filter(function(b){ return b.id != id; });
+    db.comments = db.comments.filter(function(c){ return c.busId != id; });
+    save(); adminBuses();
+  });
+}
+
+// ---------- ADMIN: BOOKINGS ----------
+function adminBookings(){
+  $('content').innerHTML = '<h2>All Bookings</h2>' + (db.bookings.length ? bookingTable(db.bookings, true) : '<p>No bookings yet.</p>');
+}
+
+// ---------- ADMIN: USERS ----------
+function adminUsers(){
+  var h = '<h2>Registered Users</h2><div class="wrap"><table><tr><th>Username</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th></th></tr>';
+  db.users.forEach(function(u, k){
+    h += '<tr><td>' + esc(u.u) + '</td><td>' + esc(u.name) + '</td><td>' + esc(u.email) + '</td><td>' + esc(u.phone) + '</td><td>' + u.role + '</td><td>' +
+         (u.role == 'user' ? '<button class="red" onclick="delUser(' + k + ')">Delete</button>' : '') + '</td></tr>';
+  });
+  $('content').innerHTML = h + '</table></div>';
+}
+function delUser(k){
+  var u = db.users[k];
+  askConfirm('Delete user ' + u.u + '?', function(){
+    db.users.splice(k, 1); save(); adminUsers(); notify('User deleted');
+  });
+}
+
+// ---------- ADMIN: NEWS ----------
+function adminNews(){
+  var h = '<h2>Manage News</h2><input id="nt" placeholder="Title"><br><textarea id="nx" placeholder="News text"></textarea><br><button onclick="addNews()">Publish News</button>' +
+          '<div class="wrap"><table><tr><th>Date</th><th>Title</th><th>Text</th><th></th></tr>';
+  db.news.forEach(function(n){
+    h += '<tr><td>' + n.date + '</td><td>' + esc(n.title) + '</td><td>' + esc(n.text) + '</td><td><button class="red" onclick="delNews(' + n.id + ')">Delete</button></td></tr>';
+  });
+  $('content').innerHTML = h + '</table></div>';
+}
+function addNews(){
+  if(!$('nt').value.trim()){ notify('Enter a title'); return; }
+  db.news.push({id:nextId(db.news), title:$('nt').value.trim(), text:$('nx').value, date:today()});
+  save(); adminNews(); notify('News published');
+}
+function delNews(id){ db.news = db.news.filter(function(n){ return n.id != id; }); save(); adminNews(); }
+
+// ---------- ADMIN: COMMENTS ----------
+function adminComments(){
+  var h = '<h2>Comments</h2><div class="wrap"><table><tr><th>Bus</th><th>User</th><th>Date</th><th>Comment</th><th></th></tr>';
+  db.comments.forEach(function(c){
+    var b = getBus(c.busId);
+    h += '<tr><td>' + esc(b ? b.name : '(deleted)') + '</td><td>' + esc(c.user) + '</td><td>' + c.when + '</td><td>' + esc(c.text) + '</td>' +
+         '<td><button class="red" onclick="delComment(' + c.id + ')">Delete</button></td></tr>';
+  });
+  $('content').innerHTML = h + '</table></div>' + (db.comments.length ? '' : '<p>No comments yet.</p>');
+}
+function delComment(id){ db.comments = db.comments.filter(function(c){ return c.id != id; }); save(); adminComments(); }
+
+// ---------- ADMIN: REPORT ----------
+function adminReport(){
+  var active = db.bookings.filter(function(k){ return k.status == 'Booked'; });
+  var cancelled = db.bookings.length - active.length;
+  var revenue = active.reduce(function(s, k){ return s + k.total; }, 0);
+  var h = '<h2>Report</h2><div class="box">Report date: ' + today() +
+    '<br>Registered users: ' + db.users.filter(function(u){ return u.role == 'user'; }).length +
+    '<br>Buses: ' + db.buses.length + ' | Categories: ' + db.categories.length +
+    '<br>Total bookings: ' + db.bookings.length + ' (active ' + active.length + ', cancelled ' + cancelled + ')' +
+    '<br>Total revenue: Rs. ' + revenue + '</div>' +
+    '<h3>Bus-wise Report</h3><div class="wrap"><table><tr><th>Bus</th><th>Route</th><th>Date</th><th>Seats booked</th><th>Seats free</th><th>Revenue</th></tr>';
+  db.buses.forEach(function(b){
+    var rev = active.filter(function(k){ return k.busId == b.id; }).reduce(function(s, k){ return s + k.total; }, 0);
+    h += '<tr><td>' + esc(b.name) + '</td><td>' + esc(b.from) + ' to ' + esc(b.to) + '</td><td>' + b.date + '</td><td>' + taken(b.id).length + '</td><td>' + freeSeats(b) + '</td><td>Rs. ' + rev + '</td></tr>';
+  });
+  h += '</table></div><h3>Category-wise Revenue</h3><div class="wrap"><table><tr><th>Category</th><th>Revenue</th></tr>';
+  db.categories.forEach(function(c){
+    var rev = active.filter(function(k){ var b = getBus(k.busId); return b && b.cat == c; }).reduce(function(s, k){ return s + k.total; }, 0);
+    h += '<tr><td>' + esc(c) + '</td><td>Rs. ' + rev + '</td></tr>';
+  });
+  $('content').innerHTML = h + '</table></div><button onclick="window.print()">Print Report</button>';
+}
+
+// start
+renderNav();
+searchPage();
 </script>
 </body>
 </html>

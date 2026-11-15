@@ -1,365 +1,334 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exp 10 - StyleHub Fashion</title>
+<title>StyleHub Fashion Store</title>
 <style>
-  body { font-family: "Gill Sans", "Gill Sans MT", Calibri, sans-serif; margin: 0; background: #faf9f7; color: #1c1c1c; font-size: 15px; }
-  header { background: #1c1c1c; color: #fff; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  header h1 { margin: 0 auto 0 0; font-size: 24px; letter-spacing: 1px; }
-  button { background: #1c1c1c; color: #fff; border: 0; padding: 7px 12px; cursor: pointer; margin: 2px; }
-  header button { background: #fff; color: #1c1c1c; }
-  .red { background: #a8322d; }
-  main { max-width: 1000px; margin: 20px auto; padding: 0 15px; }
-  form, .box { background: #fff; padding: 15px; border: 1px solid #ddd; max-width: 480px; margin-bottom: 15px; }
-  input, select, textarea { width: 100%; padding: 7px; margin: 4px 0; box-sizing: border-box; font-family: inherit; }
-  table { width: 100%; border-collapse: collapse; background: #fff; margin: 10px 0; }
-  th, td { border: 1px solid #ddd; padding: 6px; text-align: left; }
-  th { background: #efece7; }
-  .flash { background: #a8322d; color: #fff; padding: 10px 15px; margin-bottom: 12px; }
-  .filters { display: flex; flex-wrap: wrap; gap: 6px; }
-  .filters > * { flex: 1; min-width: 110px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 10px; }
-  .card { background: #fff; border: 1px solid #ddd; padding: 10px; }
-  .pic { height: 150px; background: #efece7; display: flex; align-items: center; justify-content: center; font-size: 60px; overflow: hidden; }
-  .pic img { width: 100%; height: 100%; object-fit: cover; }
-  .off { color: #a8322d; font-weight: bold; }
-  s { color: #888; }
+  body{font-family:Arial,sans-serif;margin:0;display:flex;flex-direction:column;min-height:100vh}
+  header,footer{background:#c2185b;color:#fff;text-align:center;padding:18px 10px}
+  header h1{margin:0;font-size:26px}
+  header p{margin:4px 0 0;font-size:14px;color:#fde4ee}
+  footer{font-size:14px}
+  main{flex:1;width:100%;max-width:950px;margin:auto;padding:10px;box-sizing:border-box}
+  nav{background:#fce4ec;padding:6px;text-align:center}
+  button{background:#c2185b;color:#fff;border:none;padding:6px 12px;cursor:pointer;border-radius:3px;margin:2px}
+  button:hover{background:#e91e63}
+  button.red{background:#7b1fa2}
+  button:disabled{background:#999;cursor:not-allowed}
+  h2,h3{color:#ad1457}
+  .wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;margin:8px 0}
+  td,th{border:1px solid #999;padding:5px;text-align:left;vertical-align:top}
+  th{background:#f8bbd0}
+  input,select,textarea{margin:2px;padding:5px;max-width:100%;box-sizing:border-box}
+  textarea{width:100%;height:70px}
+  .box{background:#fff0f5;padding:8px 10px;border-left:4px solid #c2185b;margin:6px 0}
+  .msg{display:none;background:#fff3cd;border:1px solid #c9a400;padding:10px;width:100%;max-width:930px;margin:8px auto;box-sizing:border-box}
+  .grid{display:flex;flex-wrap:wrap;gap:10px}
+  .card{border:1px solid #999;padding:8px;width:210px;box-sizing:border-box}
+  a{color:#ad1457}
 </style>
 </head>
 <body>
-<header><h1>StyleHub</h1><nav id="nav"></nav></header>
-<main>
 
-<section id="home">
-  <div id="flashBar"></div>
-  <div class="filters">
-    <input id="q" placeholder="Search clothing, footwear..." oninput="r_home()">
-    <select id="fg" onchange="r_home()"><option value="">Men, Women and Kids</option><option>Men</option><option>Women</option><option>Kids</option></select>
-    <select id="fc" onchange="r_home()"></select>
-    <select id="fs" onchange="r_home()"><option value="">Any size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
-    <select id="fp" onchange="r_home()"><option value="">Any price</option><option value="0-999">Under Rs. 1000</option><option value="1000-2499">Rs. 1000 - 2499</option><option value="2500-99999">Rs. 2500 and above</option></select>
-  </div>
-  <div class="grid" id="prodGrid"></div>
-  <div id="recoBox"></div>
-</section>
-
-<section id="detail" hidden>
-  <div class="box" id="dBox" style="max-width:650px"></div>
-  <details class="box"><summary>Size guide</summary>
-    <table><tr><th>Size</th><th>Chest (in)</th><th>Waist (in)</th></tr>
-      <tr><td>XS</td><td>34</td><td>28</td></tr><tr><td>S</td><td>36</td><td>30</td></tr><tr><td>M</td><td>38</td><td>32</td></tr>
-      <tr><td>L</td><td>40</td><td>34</td></tr><tr><td>XL</td><td>42</td><td>36</td></tr></table>
-    <p>Footwear sizes are UK sizes.</p>
-  </details>
-  <h3>Customer Reviews</h3><div id="dReviews"></div>
-  <form onsubmit="addReview(event)" id="rvForm">
-    <select id="rvR"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
-    <textarea id="rvT" placeholder="How was the fit and quality?" required></textarea>
-    <button>Post Review</button>
-  </form>
-</section>
-
-<section id="cart" hidden>
-  <h2>Shopping Bag</h2>
-  <div id="cartBox"></div>
-  <form onsubmit="checkout(event)">
-    <h3>Check Out</h3>
-    <input id="coN" placeholder="Name" required><input id="coPh" placeholder="Phone" required>
-    <textarea id="coA" placeholder="Delivery address" required></textarea>
-    <input id="coC" placeholder="Coupon code (try STYLE15)">
-    Payment <select id="coP"><option>Card</option><option>UPI</option><option>Net Banking</option><option>Cash on Delivery</option></select>
-    <p id="coTotal"></p>
-    <button>Place Order</button>
-  </form>
-</section>
-
-<section id="wishlist" hidden><h2>Wish List</h2><div class="grid" id="wishGrid"></div></section>
-
-<section id="orders" hidden>
-  <h2>My Orders</h2>
-  <p>Returns and exchanges are accepted within 7 days of delivery.</p>
-  <div id="orderBox"></div>
-</section>
-
-<section id="login" hidden>
-  <h2>Login</h2>
-  <form onsubmit="login(event)">
-    <input id="lu" placeholder="Username" required>
-    <input id="lp" type="password" placeholder="Password" required>
-    <button>Login</button>
-    <p><small>Admin login: admin / admin123</small></p>
-  </form>
-</section>
-
-<section id="register" hidden>
-  <h2>Register</h2>
-  <form onsubmit="register(event)">
-    <input id="rn" placeholder="Full name" required><input id="ru" placeholder="Username" required>
-    <input id="re" type="email" placeholder="Email" required><input id="rp" type="password" placeholder="Password" required>
-    <button>Register</button>
-  </form>
-</section>
-
-<!-- ADMIN -->
-<section id="items" hidden>
-  <h2>Add / Edit Item</h2>
-  <form onsubmit="saveItem(event)">
-    <input type="hidden" id="iid">
-    <input id="iname" placeholder="Item name" required>
-    <select id="igen"><option>Men</option><option>Women</option><option>Kids</option></select>
-    <input id="icat" placeholder="Category (Casual Wear, Formal, Footwear, Seasonal...)" required>
-    <input id="isizes" placeholder="Sizes, comma separated (S,M,L or 7,8,9)" required>
-    <input type="number" id="iprice" placeholder="Price" required>
-    <input type="number" id="idisc" placeholder="Discount %" value="0">
-    <input type="number" id="istock" placeholder="Stock" required>
-    <input id="iimg" placeholder="Image URL (or leave empty for icon)">
-    <input id="iicon" placeholder="Icon emoji" value="👕">
-    <textarea id="idesc" placeholder="Description, fabric, care" required></textarea>
-    <label><input type="checkbox" id="iflash" style="width:auto"> Include in flash sale</label>
-    <button>Save Item</button>
-  </form>
-  <div id="itemList"></div>
-  <h2>Flash Sale</h2>
-  <form onsubmit="saveFlash(event)">
-    Extra discount % <input type="number" id="flPct" required>
-    Ends at <input type="datetime-local" id="flEnd" required>
-    <button>Start Flash Sale</button>
-  </form>
-</section>
-
-<section id="customers" hidden>
-  <h2>Orders, Returns and Exchanges</h2><div id="allOrders"></div>
-  <h2>Customers Who Checked Out</h2><div id="custList"></div>
-</section>
-</main>
+<header>
+  <h1>StyleHub</h1>
+  <p>Fresh fashion for men, women and kids</p>
+</header>
+<nav id="nav"></nav>
+<div id="msg" class="msg"></div>
+<main id="content"></main>
+<footer>&copy; 2026 StyleHub | Care: care@stylehub.com | Easy 7 day returns and exchanges</footer>
 
 <script>
-const db = {
-  get: (k, d) => JSON.parse(localStorage.getItem(k)) ?? d,
-  set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+// ---------- DATA (saved in browser localStorage) ----------
+var CFG = {"key":"stylehub","sizes":["S","M","L","XL"],"sizeGuide":"S fits chest 36 in, M fits 38 in, L fits 40 in, XL fits 42 in. For footwear choose S (UK 6), M (UK 8), L (UK 9), XL (UK 10).","returns":true,"statuses":["Placed","Packed","Shipped","Delivered","Cancelled","Return Requested","Returned","Exchanged"],
+ "cats":[{"name":"Men","subs":["Casual Wear","Formal Wear","Footwear"],"pop":50},{"name":"Women","subs":["Casual Wear","Formal Wear","Footwear","Accessories"],"pop":60},{"name":"Kids","subs":["Casual Wear","Footwear"],"pop":30},{"name":"Seasonal","subs":["Winter","Summer"],"pop":20}],
+ "products":[
+  {"id":1,"name":"Cotton Casual Shirt","cat":"Men","sub":"Casual Wear","price":899,"discount":20,"stock":40,"desc":"Soft breathable cotton shirt for everyday wear.","sized":true},
+  {"id":2,"name":"Slim Fit Formal Trousers","cat":"Men","sub":"Formal Wear","price":1499,"discount":0,"stock":25,"desc":"Wrinkle resistant trousers for the office.","sized":true},
+  {"id":3,"name":"Running Shoes","cat":"Men","sub":"Footwear","price":2499,"discount":30,"stock":20,"desc":"Light cushioned shoes for running and the gym.","sized":true},
+  {"id":4,"name":"Floral Summer Dress","cat":"Women","sub":"Casual Wear","price":1299,"discount":25,"stock":30,"desc":"Light floral dress, perfect for summer days.","sized":true},
+  {"id":5,"name":"Office Blazer","cat":"Women","sub":"Formal Wear","price":2999,"discount":10,"stock":15,"desc":"Tailored blazer for work and meetings.","sized":true},
+  {"id":6,"name":"Leather Handbag","cat":"Women","sub":"Accessories","price":1999,"discount":0,"stock":12,"desc":"Spacious handbag with zip pockets.","sized":false},
+  {"id":7,"name":"Kids Graphic T-shirt","cat":"Kids","sub":"Casual Wear","price":499,"discount":0,"stock":50,"desc":"Colourful cotton T-shirt for kids.","sized":true},
+  {"id":8,"name":"Kids Sneakers","cat":"Kids","sub":"Footwear","price":999,"discount":15,"stock":30,"desc":"Comfortable sneakers with easy straps.","sized":true},
+  {"id":9,"name":"Woollen Sweater","cat":"Seasonal","sub":"Winter","price":1799,"discount":20,"stock":18,"desc":"Warm woollen sweater for the winter season.","sized":true}]};
+var db = JSON.parse(localStorage.getItem(CFG.key) || 'null') || {
+  users: [
+    {u:'admin',   p:'admin123', name:'Store Admin',   phone:'', address:'', role:'admin', wish:[]},
+    {u:'student', p:'1234',     name:'Demo Customer', phone:'9999999999', address:'12 Main Road, Coimbatore', role:'user', wish:[]}
+  ],
+  cats: CFG.cats, products: CFG.products,
+  orders: [],    // {id,user,name,phone,address,payment,items:[{pid,name,price,qty,size}],total,status,date}
+  reviews: []    // {pid,user,rating,text,date}
 };
-const $ = id => document.getElementById(id);
-const today = () => new Date().toISOString().slice(0, 10);
-const STATUSES = ['Ordered', 'Packed', 'Shipped', 'Delivered', 'Return Requested', 'Exchange Requested', 'Returned', 'Exchanged', 'Cancelled'];
-const COUPONS = { STYLE15: 15, FIRST10: 10 };
+var me = null, cart = [], selCat = '', selSub = '', curId = 0;
 
-if (!db.get('sh_items')) db.set('sh_items', [
-  { id: 1, name: 'Linen Casual Shirt', gen: 'Men', cat: 'Casual Wear', sizes: 'S,M,L,XL', price: 1499, disc: 20, stock: 15, img: '', icon: '👕', flash: true, desc: 'Breathable linen, regular fit. Machine wash cold.' },
-  { id: 2, name: 'Slim Fit Blazer', gen: 'Men', cat: 'Formal', sizes: 'M,L,XL', price: 4999, disc: 10, stock: 5, img: '', icon: '🧥', flash: false, desc: 'Poly-viscose blend, two buttons, notch lapel.' },
-  { id: 3, name: 'Floral Midi Dress', gen: 'Women', cat: 'Casual Wear', sizes: 'XS,S,M,L', price: 1999, disc: 25, stock: 10, img: '', icon: '👗', flash: true, desc: 'Rayon, flared hem, short sleeves.' },
-  { id: 4, name: 'Woollen Cardigan', gen: 'Women', cat: 'Seasonal', sizes: 'S,M,L', price: 2299, disc: 0, stock: 6, img: '', icon: '🧶', flash: false, desc: 'Soft acrylic wool, button front. Hand wash.' },
-  { id: 5, name: 'Running Shoes', gen: 'Men', cat: 'Footwear', sizes: '6,7,8,9', price: 2999, disc: 30, stock: 12, img: '', icon: '👟', flash: true, desc: 'Cushioned sole, mesh upper.' },
-  { id: 6, name: 'Kids Denim Dungaree', gen: 'Kids', cat: 'Casual Wear', sizes: 'XS,S', price: 899, disc: 10, stock: 8, img: '', icon: '👖', flash: false, desc: 'Soft cotton denim, adjustable straps.' }
-]);
-let me = db.get('sh_session', null), curItem = null;
-
-function show(id) {
-  document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== id);
-  if (window['r_' + id]) window['r_' + id]();
+function save(){ localStorage.setItem(CFG.key, JSON.stringify(db)); }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function nextId(arr){ return arr.length ? Math.max.apply(null, arr.map(function(a){return a.id;})) + 1 : 1; }
+function today(){ return new Date().toISOString().slice(0,10); }
+function getP(id){ return db.products.find(function(p){ return p.id == id; }); }
+function opts(items, sel){ return items.map(function(x){ return '<option' + (x == sel ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
+function price(p){ return Math.round(p.price * (100 - (p.discount || 0)) / 100); }
+function priceHtml(p){ return p.discount ? '<s>Rs. ' + p.price + '</s> <b>Rs. ' + price(p) + '</b> (' + p.discount + '% off)' : '<b>Rs. ' + p.price + '</b>'; }
+function stockText(p){ return p.stock > 0 ? (p.stock <= 5 ? 'Only ' + p.stock + ' left' : 'In stock') : 'Out of stock'; }
+function avg(pid){
+  var r = db.reviews.filter(function(x){ return x.pid == pid; });
+  return r.length ? (r.reduce(function(s, x){ return s + x.rating; }, 0) / r.length).toFixed(1) + ' / 5 (' + r.length + ' reviews)' : 'No reviews yet';
 }
-function nav() {
-  let b = [['home', 'Shop']];
-  if (!me) b.push(['login', 'Login'], ['register', 'Register']);
-  else if (me.role === 'admin') b.push(['items', 'Items & Sale'], ['customers', 'Orders & Customers']);
-  else b.push(['cart', 'Bag (' + db.get('sh_cart_' + me.user, []).length + ')'], ['wishlist', 'Wish List'], ['orders', 'My Orders']);
-  $('nav').innerHTML = b.map(x => `<button onclick="show('${x[0]}')">${x[1]}</button>`).join('') +
-    (me ? `<button onclick="logout()">Logout</button>` : '');
-}
-const item = id => db.get('sh_items').find(i => i.id === id);
-const flashOn = () => { const f = db.get('sh_flash', null); return f && new Date(f.end) > new Date() ? f : null; };
-function discount(i) { const f = flashOn(); return Math.min(90, i.disc + (f && i.flash ? f.pct : 0)); }
-const finalPrice = i => Math.round(i.price * (100 - discount(i)) / 100);
-const priceHtml = i => discount(i) ? `<s>Rs. ${i.price}</s> <b>Rs. ${finalPrice(i)}</b> <span class="off">${discount(i)}% off</span>` : `<b>Rs. ${i.price}</b>`;
-const pic = i => `<div class="pic">${i.img ? `<img src="${i.img}" alt="${i.name}">` : i.icon}</div>`;
-
-// ---------- auth ----------
-function register(e) {
-  e.preventDefault();
-  const users = db.get('sh_users', []);
-  if (users.find(u => u.user === $('ru').value)) return alert('Username already taken');
-  users.push({ name: $('rn').value, user: $('ru').value, email: $('re').value, pass: $('rp').value });
-  db.set('sh_users', users); alert('Registered. Please login.'); e.target.reset(); show('login');
-}
-function login(e) {
-  e.preventDefault();
-  const u = $('lu').value, p = $('lp').value;
-  if (u === 'admin' && p === 'admin123') me = { user: 'admin', role: 'admin' };
-  else if (db.get('sh_users', []).find(x => x.user === u && x.pass === p)) me = { user: u, role: 'user' };
-  else return alert('Wrong username or password');
-  db.set('sh_session', me); e.target.reset(); nav(); show(me.role === 'admin' ? 'items' : 'home');
-}
-function logout() { me = null; localStorage.removeItem('sh_session'); nav(); show('home'); }
-
-// ---------- catalogue ----------
-function card(i, extra = '') {
-  return `<div class="card">${pic(i)}<b>${i.name}</b><br>${i.gen} / ${i.cat}<br>${priceHtml(i)}<br>Sizes: ${i.sizes}<br>
-    <button onclick="openItem(${i.id})">View</button>${extra}</div>`;
-}
-let timer = null;
-function r_home() {
-  const items = db.get('sh_items');
-  if (!$('fc').options.length) $('fc').innerHTML = '<option value="">All categories</option>' + [...new Set(items.map(i => i.cat))].map(c => `<option>${c}</option>`).join('');
-  const f = flashOn();
-  clearInterval(timer);
-  if (f) {
-    const tick = () => { const ms = new Date(f.end) - new Date(); if (ms <= 0) { clearInterval(timer); return r_home(); }
-      const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000);
-      $('flashBar').innerHTML = `<div class="flash">Flash sale: extra ${f.pct}% off selected styles. Ends in ${h}h ${m}m ${s}s</div>`; };
-    tick(); timer = setInterval(tick, 1000);
-  } else $('flashBar').innerHTML = '';
-  const q = $('q').value.toLowerCase(), g = $('fg').value, c = $('fc').value, s = $('fs').value;
-  const [min, max] = $('fp').value ? $('fp').value.split('-').map(Number) : [0, Infinity];
-  const list = items.filter(i => (i.name + i.desc + i.cat).toLowerCase().includes(q) && (!g || i.gen === g) && (!c || i.cat === c) &&
-    (!s || i.sizes.split(',').includes(s)) && finalPrice(i) >= min && finalPrice(i) <= max);
-  $('prodGrid').innerHTML = list.map(i => card(i)).join('') || '<p>No styles match these filters.</p>';
-  if (me && me.role === 'user') {
-    const seen = db.get('sh_seen_' + me.user, []);
-    const bought = db.get('sh_orders', []).filter(o => o.user === me.user).flatMap(o => o.items.map(x => x.id));
-    const liked = [...seen, ...bought].map(item).filter(Boolean);
-    const reco = items.filter(i => liked.some(l => l.cat === i.cat || l.gen === i.gen) && !bought.includes(i.id) && !seen.includes(i.id)).slice(0, 4);
-    $('recoBox').innerHTML = reco.length ? '<h2>Picked for Your Style</h2><div class="grid">' + reco.map(i => card(i)).join('') + '</div>' : '';
-  } else $('recoBox').innerHTML = '';
-}
-function openItem(id) {
-  curItem = item(id);
-  if (me && me.role === 'user') { const s = db.get('sh_seen_' + me.user, []); if (!s.includes(id)) { s.push(id); db.set('sh_seen_' + me.user, s); } }
-  $('dBox').innerHTML = `${pic(curItem)}<h2>${curItem.name}</h2><p>${curItem.desc}</p><p>${curItem.gen} / ${curItem.cat}</p><p>${priceHtml(curItem)}</p>
-    <p>${curItem.stock > 0 ? curItem.stock + ' in stock' : '<span class="off">Out of stock</span>'}</p>` +
-    (curItem.stock > 0 ? `Size <select id="dsz">${curItem.sizes.split(',').map(s => `<option>${s}</option>`).join('')}</select>
-    Qty <input type="number" id="dq" value="1" min="1" max="${curItem.stock}"><button onclick="addToCart()">Add to Bag</button>` : '') +
-    `<button onclick="toggleWish(${curItem.id})">Add to Wish List</button>`;
-  const r = db.get('sh_reviews', []).filter(x => x.id === id);
-  $('dReviews').innerHTML = r.map(x => `<p>${'★'.repeat(x.rate)} ${x.text} <i>- ${x.user}</i></p>`).join('') || '<p>No reviews yet.</p>';
-  $('rvForm').hidden = !(me && me.role === 'user');
-  show('detail');
-}
-function addReview(e) {
-  e.preventDefault();
-  const r = db.get('sh_reviews', []);
-  r.push({ id: curItem.id, user: me.user, rate: +$('rvR').value, text: $('rvT').value });
-  db.set('sh_reviews', r); e.target.reset(); openItem(curItem.id);
+// most popular categories are listed first (starting popularity + units sold)
+function sortedCats(){
+  return db.cats.map(function(c, i){
+    var units = 0;
+    db.orders.forEach(function(o){ o.items.forEach(function(it){ var p = getP(it.pid); if(p && p.cat == c.name) units += it.qty; }); });
+    return {c:c, i:i, score:c.pop + units * 5};
+  }).sort(function(a, b){ return b.score - a.score; });
 }
 
-// ---------- bag ----------
-function needUser() { if (!me || me.role !== 'user') { alert('Please login first'); show('login'); return false; } return true; }
-function addToCart() {
-  if (!needUser()) return;
-  const cart = db.get('sh_cart_' + me.user, []), qty = +$('dq').value, size = $('dsz').value;
-  const line = cart.find(c => c.id === curItem.id && c.size === size);
-  const inBag = cart.filter(c => c.id === curItem.id).reduce((s, c) => s + c.qty, 0);
-  if (inBag + qty > curItem.stock) return alert('Only ' + curItem.stock + ' available');
-  if (line) line.qty += qty; else cart.push({ key: Date.now(), id: curItem.id, size, qty });
-  db.set('sh_cart_' + me.user, cart); nav(); alert('Added to bag');
+// ---------- MESSAGES (in-page, work even where pop-ups are blocked) ----------
+var msgTimer = null, pending = null;
+function notify(text){
+  var m = $('msg'); m.textContent = text; m.style.display = 'block'; window.scrollTo(0, 0);
+  clearTimeout(msgTimer); msgTimer = setTimeout(function(){ m.style.display = 'none'; }, 8000);
 }
-function totals(cart, coupon) {
-  const sub = cart.reduce((s, c) => s + finalPrice(item(c.id)) * c.qty, 0);
-  const off = COUPONS[(coupon || '').toUpperCase()] || 0;
-  return { sub, off, total: Math.round(sub * (100 - off) / 100) };
+function askConfirm(text, fn){
+  pending = fn; clearTimeout(msgTimer);
+  var m = $('msg'); m.innerHTML = esc(text) + ' <button onclick="runPending(true)">Yes</button><button class="red" onclick="runPending(false)">No</button>';
+  m.style.display = 'block'; window.scrollTo(0, 0);
 }
-function r_cart() {
-  const cart = db.get('sh_cart_' + me.user, []).filter(c => item(c.id));
-  $('cartBox').innerHTML = cart.length ? '<table><tr><th>Item</th><th>Size</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr>' +
-    cart.map(c => { const i = item(c.id); return `<tr><td>${i.icon} ${i.name}</td>
-    <td><select onchange="editLine(${c.key}, 'size', this.value)">${i.sizes.split(',').map(s => `<option ${s === c.size ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
-    <td>Rs. ${finalPrice(i)}</td><td><input type="number" min="1" max="${i.stock}" value="${c.qty}" style="width:60px" onchange="editLine(${c.key}, 'qty', +this.value)"></td>
-    <td>Rs. ${finalPrice(i) * c.qty}</td><td><button class="red" onclick="removeLine(${c.key})">Remove</button></td></tr>`; }).join('') + '</table>' : '<p>Your bag is empty.</p>';
-  const t = totals(cart, $('coC').value);
-  $('coTotal').textContent = `Subtotal Rs. ${t.sub}${t.off ? ` | Coupon ${t.off}% off` : ''} | Total Rs. ${t.total}`;
-  $('coC').oninput = r_cart;
+function runPending(yes){ $('msg').style.display = 'none'; var f = pending; pending = null; if(yes && f) f(); }
+
+// ---------- NAVIGATION ----------
+function renderNav(){
+  var b = function(t, f){ return '<button onclick="' + f + '">' + t + '</button>'; }, h = '';
+  if(!me) h = b('Home', 'goHome()') + b('Login', 'loginPage()') + b('Register', 'registerPage()');
+  else if(me.role == 'admin') h = b('Items', 'adminItems()') + b('Customer Orders', 'adminOrders()') + b('Logout', 'logout()');
+  else h = b('Home', 'goHome()') + b('Cart (' + cart.length + ')', 'cartPage()') + b('Wish List', 'wishPage()') + b('My Orders', 'ordersPage()') + b('Logout (' + esc(me.u) + ')', 'logout()');
+  $('nav').innerHTML = h;
 }
-function editLine(key, field, val) {
-  const cart = db.get('sh_cart_' + me.user, []), line = cart.find(c => c.key === key);
-  line[field] = field === 'qty' ? Math.min(Math.max(1, val), item(line.id).stock) : val;
-  db.set('sh_cart_' + me.user, cart); r_cart();
+function goHome(){ selCat = ''; selSub = ''; homePage(); }
+function logout(){ me = null; cart = []; renderNav(); goHome(); }
+
+// ---------- LOGIN / REGISTER ----------
+function loginPage(){
+  $('content').innerHTML = '<h2>Login</h2><input id="lu" placeholder="Username"><br><input id="lp" type="password" placeholder="Password"><br>' +
+    '<button onclick="login()">Login</button><p>Demo: admin / admin123 &nbsp;|&nbsp; student / 1234</p>';
 }
-function removeLine(key) { db.set('sh_cart_' + me.user, db.get('sh_cart_' + me.user, []).filter(c => c.key !== key)); nav(); r_cart(); }
-function checkout(e) {
-  e.preventDefault();
-  const cart = db.get('sh_cart_' + me.user, []).filter(c => item(c.id));
-  if (!cart.length) return alert('Your bag is empty');
-  const items = db.get('sh_items');
-  for (const c of cart) if (items.find(i => i.id === c.id).stock < c.qty) return alert('Not enough stock for ' + item(c.id).name);
-  cart.forEach(c => items.find(i => i.id === c.id).stock -= c.qty);
-  db.set('sh_items', items);
-  const t = totals(cart, $('coC').value);
-  const orders = db.get('sh_orders', []);
-  orders.push({ id: 'SH' + String(Date.now()).slice(-6), user: me.user, name: $('coN').value, phone: $('coPh').value, addr: $('coA').value,
-    items: cart.map(c => ({ id: c.id, name: item(c.id).name, size: c.size, qty: c.qty, price: finalPrice(item(c.id)) })),
-    total: t.total, pay: $('coP').value, status: 'Ordered', date: today(), delivered: null, note: '' });
-  db.set('sh_orders', orders); db.set('sh_cart_' + me.user, []);
-  e.target.reset(); nav(); alert('Order placed. Confirmation sent by email.'); show('orders');
+function login(){
+  var u = db.users.find(function(x){ return x.u == $('lu').value && x.p == $('lp').value; });
+  if(!u){ notify('Wrong username or password'); return; }
+  me = u; renderNav();
+  me.role == 'admin' ? adminItems() : goHome();
 }
-function canReturn(o) { return o.status === 'Delivered' && o.delivered && (new Date() - new Date(o.delivered)) / 86400000 <= 7; }
-function orderTable(list, admin) {
-  if (!list.length) return '<p>No orders yet.</p>';
-  return '<table><tr><th>Order</th><th>Date</th>' + (admin ? '<th>Customer</th>' : '') + '<th>Items</th><th>Total</th><th>Status</th><th></th></tr>' +
-    list.map(o => `<tr><td>${o.id}</td><td>${o.date}</td>${admin ? `<td>${o.name}<br>${o.phone}<br>${o.addr}</td>` : ''}
-    <td>${o.items.map(x => `${x.name} (${x.size}) x${x.qty}`).join('<br>')}</td><td>Rs. ${o.total}<br>${o.pay}</td><td>` +
-    (admin ? `<select onchange="setOrder('${o.id}', this.value)">${STATUSES.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select>`
-           : o.status) + `${o.note ? '<br><i>' + o.note + '</i>' : ''}</td><td>` +
-    (!admin && canReturn(o) ? `<button onclick="requestReturn('${o.id}','Return')">Return</button><button onclick="requestReturn('${o.id}','Exchange')">Exchange</button>` : '') +
-    (!admin && o.status === 'Ordered' ? `<button class="red" onclick="setOrder('${o.id}','Cancelled')">Cancel</button>` : '') + '</td></tr>').join('') + '</table>';
+function registerPage(){
+  $('content').innerHTML = '<h2>Register</h2><input id="rn" placeholder="Full name"><br><input id="rph" placeholder="Phone"><br>' +
+    '<input id="ru" placeholder="Username"><br><input id="rp" type="password" placeholder="Password"><br><button onclick="register()">Register</button>';
 }
-function r_orders() { $('orderBox').innerHTML = orderTable(db.get('sh_orders', []).filter(o => o.user === me.user).reverse()); }
-function requestReturn(id, type) {
-  const reason = prompt(type + ' reason (e.g. size too small, want size L):');
-  if (!reason) return;
-  const o = db.get('sh_orders', []), ord = o.find(x => x.id === id);
-  ord.status = type + ' Requested'; ord.note = reason;
-  db.set('sh_orders', o); alert(type + ' request sent'); r_orders();
+function register(){
+  var u = $('ru').value.trim();
+  if(!u || !$('rp').value || !$('rn').value){ notify('Fill name, username and password'); return; }
+  if(db.users.some(function(x){ return x.u == u; })){ notify('Username already taken'); return; }
+  db.users.push({u:u, p:$('rp').value, name:$('rn').value, phone:$('rph').value, address:'', role:'user', wish:[]});
+  save(); notify('Registered. Please login.'); loginPage();
 }
 
-// ---------- wish list ----------
-function toggleWish(id) {
-  if (!needUser()) return;
-  let w = db.get('sh_wish_' + me.user, []);
-  w = w.includes(id) ? w.filter(x => x !== id) : [...w, id];
-  db.set('sh_wish_' + me.user, w); alert(w.includes(id) ? 'Added to wish list' : 'Removed from wish list');
+// ---------- HOME: CATEGORIES, SUBCATEGORIES, SEARCH ----------
+function homePage(){
+  var h = '<h2>Shop by Category</h2>';
+  sortedCats().forEach(function(x){
+    h += '<div class="box"><b><a href="#" onclick="setFilter(' + x.i + ',-1);return false">' + esc(x.c.name) + '</a></b>: ' +
+         x.c.subs.map(function(s, k){ return '<a href="#" onclick="setFilter(' + x.i + ',' + k + ');return false">' + esc(s) + '</a>'; }).join(' | ') + '</div>';
+  });
+  $('content').innerHTML = h + '<h2 id="ltitle"></h2><input id="q" placeholder="Search items" oninput="showItems()"> <button onclick="goHome()">Show All</button><div id="list"></div><div id="extra"></div>';
+  showItems(); showExtra();
 }
-function r_wishlist() {
-  const w = db.get('sh_wish_' + me.user, []).map(item).filter(Boolean);
-  $('wishGrid').innerHTML = w.map(i => card(i, `<button class="red" onclick="toggleWish(${i.id}); r_wishlist()">Remove</button>`)).join('') || '<p>Your wish list is empty.</p>';
+function setFilter(ci, si){ selCat = db.cats[ci].name; selSub = si < 0 ? '' : db.cats[ci].subs[si]; homePage(); }
+function cardHtml(p){
+  var add = p.sized ? '<button onclick="viewItem(' + p.id + ')">Select Size</button>' : '<button onclick="addToCart(' + p.id + ')"' + (p.stock < 1 ? ' disabled' : '') + '>Add to Cart</button>';
+  return '<div class="card"><b>' + esc(p.name) + '</b><br>' + esc(p.cat) + ' / ' + esc(p.sub) + '<br>' + priceHtml(p) + '<br>' + stockText(p) + '<br><button onclick="viewItem(' + p.id + ')">Details</button>' + add + '</div>';
 }
-
-// ---------- admin ----------
-const iFields = { iname: 'name', igen: 'gen', icat: 'cat', isizes: 'sizes', iprice: 'price', idisc: 'disc', istock: 'stock', iimg: 'img', iicon: 'icon', idesc: 'desc' };
-function r_items() {
-  $('itemList').innerHTML = '<table><tr><th>Item</th><th>For</th><th>Category</th><th>Price</th><th>Disc.</th><th>Stock</th><th>Flash</th><th></th></tr>' +
-    db.get('sh_items').map(i => `<tr><td>${i.icon} ${i.name}</td><td>${i.gen}</td><td>${i.cat}</td><td>Rs. ${i.price}</td><td>${i.disc}%</td><td>${i.stock}</td><td>${i.flash ? 'Yes' : '-'}</td>
-    <td><button onclick="editItem(${i.id})">Edit</button><button class="red" onclick="delItem(${i.id})">Remove</button></td></tr>`).join('') + '</table>';
+function showItems(){
+  var q = $('q').value.toLowerCase();
+  var list = db.products.filter(function(p){
+    return (!selCat || p.cat == selCat) && (!selSub || p.sub == selSub) && (p.name + ' ' + p.desc + ' ' + p.cat + ' ' + p.sub).toLowerCase().indexOf(q) >= 0;
+  });
+  $('ltitle').textContent = selCat ? selCat + (selSub ? ' / ' + selSub : '') : 'All Items';
+  $('list').innerHTML = '<div class="grid">' + list.map(cardHtml).join('') + '</div>' + (list.length ? '' : '<p>No items found.</p>');
 }
-function saveItem(e) {
-  e.preventDefault();
-  const items = db.get('sh_items'), data = { flash: $('iflash').checked };
-  for (const k in iFields) data[iFields[k]] = $(k).value;
-  ['price', 'disc', 'stock'].forEach(k => data[k] = +data[k]);
-  data.sizes = data.sizes.split(',').map(s => s.trim()).join(',');
-  if ($('iid').value) Object.assign(items.find(i => i.id == $('iid').value), data); else items.push({ id: Date.now(), ...data });
-  db.set('sh_items', items); e.target.reset(); $('iid').value = ''; $('fc').innerHTML = ''; r_items();
-}
-function editItem(id) { const i = item(id); $('iid').value = id; for (const k in iFields) $(k).value = i[iFields[k]]; $('iflash').checked = i.flash; window.scrollTo(0, 0); }
-function delItem(id) { if (confirm('Remove this item?')) { db.set('sh_items', db.get('sh_items').filter(i => i.id !== id)); $('fc').innerHTML = ''; r_items(); } }
-function saveFlash(e) { e.preventDefault(); db.set('sh_flash', { pct: +$('flPct').value, end: $('flEnd').value }); alert('Flash sale started'); }
-function setOrder(id, st) {
-  const o = db.get('sh_orders', []), ord = o.find(x => x.id === id);
-  ord.status = st; if (st === 'Delivered') ord.delivered = today();
-  db.set('sh_orders', o);
-  if (me.role === 'user') r_orders();
-}
-function r_customers() {
-  const o = db.get('sh_orders', []);
-  $('allOrders').innerHTML = orderTable([...o].reverse(), true);
-  const users = db.get('sh_users', []);
-  const buyers = [...new Set(o.map(x => x.user))];
-  $('custList').innerHTML = buyers.length ? '<table><tr><th>Username</th><th>Name</th><th>Email</th><th>Orders</th><th>Total spent</th></tr>' +
-    buyers.map(u => { const usr = users.find(x => x.user === u) || {}, mine = o.filter(x => x.user === u);
-      return `<tr><td>${u}</td><td>${usr.name || '-'}</td><td>${usr.email || '-'}</td><td>${mine.length}</td><td>Rs. ${mine.reduce((s, x) => s + x.total, 0)}</td></tr>`; }).join('') + '</table>'
-    : '<p>No customers have checked out yet.</p>';
+// recommendations (from orders and wish list) or current deals
+function showExtra(){
+  var rec = [], title = 'Exclusive Online Deals';
+  if(me && me.role == 'user'){
+    var cats = [], ids = [];
+    db.orders.filter(function(o){ return o.user == me.u; }).forEach(function(o){ o.items.forEach(function(i){ ids.push(i.pid); }); });
+    ids = ids.concat(me.wish);
+    ids.forEach(function(id){ var p = getP(id); if(p && cats.indexOf(p.cat) < 0) cats.push(p.cat); });
+    rec = db.products.filter(function(p){ return cats.indexOf(p.cat) >= 0 && ids.indexOf(p.id) < 0; }).slice(0, 4);
+    if(rec.length) title = 'Recommended for You';
+  }
+  if(!rec.length) rec = db.products.filter(function(p){ return p.discount > 0; }).sort(function(a, b){ return b.discount - a.discount; }).slice(0, 4);
+  $('extra').innerHTML = '<h2>' + title + '</h2><div class="grid">' + rec.map(cardHtml).join('') + '</div>';
 }
 
-nav(); show('home');
+// ---------- ITEM DETAILS, REVIEWS ----------
+function viewItem(id){
+  var p = getP(id), h = '<h2>' + esc(p.name) + '</h2><p>' + esc(p.cat) + ' / ' + esc(p.sub) + '</p><p>' + esc(p.desc) + '</p><p>' + priceHtml(p) + '</p>' +
+    '<p>Availability: <b>' + stockText(p) + '</b> | Rating: ' + avg(id) + '</p>';
+  if(p.sized) h += 'Size: <select id="sz">' + opts(CFG.sizes, '') + '</select><p>Size guide: ' + esc(CFG.sizeGuide) + '</p>';
+  h += '<button onclick="addToCart(' + id + ',true)"' + (p.stock < 1 ? ' disabled' : '') + '>Add to Cart</button><button onclick="addWish(' + id + ')">Add to Wish List</button><button class="red" onclick="goHome()">Back</button>';
+  if(CFG.returns) h += '<p>Easy returns and exchanges on delivered orders.</p>';
+  h += '<h3>Customer Reviews</h3>';
+  db.reviews.filter(function(r){ return r.pid == id; }).forEach(function(r){ h += '<div class="box"><b>' + r.rating + ' / 5</b> by ' + esc(r.user) + ' (' + r.date + ')<br>' + esc(r.text) + '</div>'; });
+  if(me && me.role == 'user') h += 'Your rating: <select id="rr"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><br><textarea id="rt" placeholder="Write a review"></textarea><br><button onclick="saveReview(' + id + ')">Submit Review</button>';
+  $('content').innerHTML = h;
+}
+function saveReview(id){
+  if(!$('rt').value.trim()){ notify('Please write a review'); return; }
+  db.reviews.push({pid:id, user:me.u, rating:+$('rr').value, text:$('rt').value.trim(), date:today()});
+  save(); notify('Thank you for your review'); viewItem(id);
+}
+
+// ---------- CART (add, edit, remove) ----------
+function needUser(){
+  if(!me){ notify('Please login first'); loginPage(); return true; }
+  if(me.role != 'user'){ notify('Please login as a customer'); return true; }
+  return false;
+}
+function addToCart(id, fromDetail){
+  if(needUser()) return;
+  var p = getP(id), size = fromDetail && p.sized ? $('sz').value : '';
+  var it = cart.find(function(x){ return x.pid == id && x.size == size; });
+  if((it ? it.qty : 0) + 1 > p.stock){ notify('Only ' + p.stock + ' in stock'); return; }
+  if(it) it.qty++; else cart.push({pid:id, qty:1, size:size});
+  renderNav(); notify('Added to cart');
+}
+function cartTotal(){ return cart.reduce(function(s, x){ return s + price(getP(x.pid)) * x.qty; }, 0); }
+function cartPage(){
+  cart = cart.filter(function(x){ return getP(x.pid); });
+  if(!cart.length){ $('content').innerHTML = '<h2>My Cart</h2><p>Your cart is empty.</p>'; return; }
+  var h = '<h2>My Cart</h2><div class="wrap"><table><tr><th>Item</th><th>Size</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr>';
+  cart.forEach(function(x, k){
+    var p = getP(x.pid);
+    h += '<tr><td>' + esc(p.name) + '</td><td>' + esc(x.size || '-') + '</td><td>Rs. ' + price(p) + '</td><td><input type="number" min="1" max="' + p.stock + '" value="' + x.qty + '" style="width:60px" onchange="setQty(' + k + ',this.value)"></td>' +
+         '<td>Rs. ' + (price(p) * x.qty) + '</td><td><button class="red" onclick="removeItem(' + k + ')">Remove</button></td></tr>';
+  });
+  $('content').innerHTML = h + '</table></div><h3>Total: Rs. ' + cartTotal() + '</h3><button onclick="checkoutPage()">Check Out</button><button class="red" onclick="goHome()">Continue Shopping</button>';
+}
+function setQty(k, v){
+  var p = getP(cart[k].pid), q = Math.max(1, +v || 1);
+  if(q > p.stock){ notify('Only ' + p.stock + ' in stock'); q = p.stock; }
+  cart[k].qty = q; cartPage();
+}
+function removeItem(k){ cart.splice(k, 1); renderNav(); cartPage(); }
+
+// ---------- CHECK OUT ----------
+function checkoutPage(){
+  var h = '<h2>Check Out</h2><div class="box">';
+  cart.forEach(function(x){ var p = getP(x.pid); h += esc(p.name) + (x.size ? ' (' + esc(x.size) + ')' : '') + ' x ' + x.qty + ' = Rs. ' + (price(p) * x.qty) + '<br>'; });
+  $('content').innerHTML = h + '<b>Total: Rs. ' + cartTotal() + '</b></div>Name:<br><input id="cn" value="' + esc(me.name) + '"><br>Phone:<br><input id="cp" value="' + esc(me.phone) + '"><br>' +
+    'Delivery address:<br><textarea id="ca">' + esc(me.address) + '</textarea><br>Payment (demo only):<br><select id="pm"><option>Cash on Delivery</option><option>Card</option><option>UPI</option></select><br>' +
+    '<button onclick="placeOrder()">Place Order</button><button class="red" onclick="cartPage()">Back</button>';
+}
+function placeOrder(){
+  var n = $('cn').value.trim(), ph = $('cp').value.trim(), ad = $('ca').value.trim();
+  if(!n || !ph || !ad){ notify('Enter name, phone and delivery address'); return; }
+  for(var i = 0; i < cart.length; i++){
+    var p = getP(cart[i].pid);
+    if(cart[i].qty > p.stock){ notify(p.name + ': only ' + p.stock + ' left in stock'); return; }
+  }
+  var items = cart.map(function(x){ var p = getP(x.pid); p.stock -= x.qty; return {pid:p.id, name:p.name, price:price(p), qty:x.qty, size:x.size}; });
+  db.orders.push({id:nextId(db.orders), user:me.u, name:n, phone:ph, address:ad, payment:$('pm').value, items:items, total:cartTotal(), status:'Placed', date:today()});
+  me.name = n; me.phone = ph; me.address = ad; cart = [];
+  save(); renderNav(); ordersPage(); notify('Order placed. A confirmation email has been sent.');
+}
+
+// ---------- WISH LIST ----------
+function addWish(id){
+  if(needUser()) return;
+  if(me.wish.indexOf(id) < 0){ me.wish.push(id); save(); }
+  notify('Saved to your wish list');
+}
+function wishPage(){
+  var list = me.wish.map(getP).filter(function(p){ return p; });
+  $('content').innerHTML = '<h2>My Wish List</h2><div class="grid">' + list.map(function(p){
+    return cardHtml(p).replace(/<\/div>$/, '<button class="red" onclick="removeWish(' + p.id + ')">Remove</button></div>');
+  }).join('') + '</div>' + (list.length ? '' : '<p>Your wish list is empty.</p>');
+}
+function removeWish(id){ me.wish = me.wish.filter(function(w){ return w != id; }); save(); wishPage(); }
+
+// ---------- ORDER STATUS + HISTORY ----------
+function itemsText(o){ return o.items.map(function(i){ return esc(i.name) + (i.size ? ' (' + esc(i.size) + ')' : '') + ' x ' + i.qty; }).join('<br>'); }
+function ordersPage(){
+  var list = db.orders.filter(function(o){ return o.user == me.u; }).reverse();
+  var h = '<h2>My Orders (status and history)</h2><div class="wrap"><table><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr>';
+  list.forEach(function(o){
+    var act = CFG.returns && o.status == 'Delivered' ? '<button onclick="requestReturn(' + o.id + ')">Return / Exchange</button>' : '';
+    h += '<tr><td>#' + o.id + '</td><td>' + o.date + '</td><td>' + itemsText(o) + '</td><td>Rs. ' + o.total + '</td><td><b>' + esc(o.status) + '</b></td><td>' + act + '</td></tr>';
+  });
+  $('content').innerHTML = h + '</table></div>' + (list.length ? '' : '<p>No orders yet.</p>');
+}
+function requestReturn(id){
+  askConfirm('Request a return or exchange for order #' + id + '?', function(){
+    db.orders.find(function(o){ return o.id == id; }).status = 'Return Requested'; save(); ordersPage(); notify('Return request sent');
+  });
+}
+
+// ---------- ADMIN: ITEMS (add, remove, change price, update description) ----------
+function adminItems(){
+  var h = '<h2>Manage Items</h2><button onclick="itemForm(0)">Add New Item</button><div class="wrap"><table><tr><th>Item</th><th>Category</th><th>Price (Rs.)</th><th>Discount %</th><th>Stock</th><th>Action</th></tr>';
+  db.products.forEach(function(p){
+    h += '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.cat) + ' / ' + esc(p.sub) + '</td><td><input id="pr' + p.id + '" type="number" min="0" value="' + p.price + '" style="width:90px"> <button onclick="updatePrice(' + p.id + ')">Update</button></td>' +
+         '<td>' + p.discount + '</td><td>' + p.stock + '</td><td><button onclick="itemForm(' + p.id + ')">Edit</button><button class="red" onclick="delItem(' + p.id + ')">Remove</button></td></tr>';
+  });
+  $('content').innerHTML = h + '</table></div>';
+}
+function updatePrice(id){
+  var v = +$('pr' + id).value;
+  if(!v){ notify('Enter a valid price'); return; }
+  getP(id).price = v; save(); notify('Price updated');
+}
+function itemForm(id){
+  var p = id ? getP(id) : {name:'', cat:db.cats[0].name, sub:db.cats[0].subs[0], price:500, discount:0, stock:10, desc:'', sized:false};
+  curId = id; window.subSel = p.sub;
+  $('content').innerHTML = '<h2>' + (id ? 'Edit Item' : 'Add New Item') + '</h2>Name:<br><input id="in" value="' + esc(p.name) + '"><br>Category:<br><select id="ic" onchange="fillSubs()">' + opts(db.cats.map(function(c){ return c.name; }), p.cat) + '</select><br>' +
+    'Subcategory:<br><select id="is"></select><br>Price (Rs.):<br><input id="ip" type="number" min="0" value="' + p.price + '"><br>Discount (%):<br><input id="id" type="number" min="0" max="90" value="' + p.discount + '"><br>' +
+    'Stock:<br><input id="ist" type="number" min="0" value="' + p.stock + '"><br>' + (CFG.sizes.length ? '<label><input id="isz" type="checkbox"' + (p.sized ? ' checked' : '') + '> Needs a size (clothing or footwear)</label><br>' : '') +
+    'Description:<br><textarea id="ide">' + esc(p.desc) + '</textarea><br><button onclick="saveItem()">Save</button><button class="red" onclick="adminItems()">Back</button>';
+  fillSubs();
+}
+function fillSubs(){
+  var c = db.cats.find(function(x){ return x.name == $('ic').value; });
+  $('is').innerHTML = opts(c.subs, window.subSel);
+  window.subSel = '';
+}
+function saveItem(){
+  var o = {name:$('in').value.trim(), cat:$('ic').value, sub:$('is').value, price:+$('ip').value, discount:+$('id').value || 0, stock:+$('ist').value || 0, desc:$('ide').value, sized:CFG.sizes.length ? $('isz').checked : false};
+  if(!o.name || !o.price){ notify('Enter item name and price'); return; }
+  if(curId) Object.assign(getP(curId), o); else { o.id = nextId(db.products); db.products.push(o); }
+  save(); adminItems(); notify('Item saved');
+}
+function delItem(id){
+  askConfirm('Remove this item from the shop?', function(){ db.products = db.products.filter(function(p){ return p.id != id; }); save(); adminItems(); });
+}
+
+// ---------- ADMIN: CUSTOMER ORDERS (customer information) ----------
+function adminOrders(){
+  var h = '<h2>Customer Orders</h2><div class="wrap"><table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total / Payment</th><th>Status</th></tr>';
+  db.orders.slice().reverse().forEach(function(o){
+    h += '<tr><td>#' + o.id + '<br>' + o.date + '</td><td>' + esc(o.name) + ' (' + esc(o.user) + ')<br>' + esc(o.phone) + '<br>' + esc(o.address) + '</td><td>' + itemsText(o) + '</td><td>Rs. ' + o.total + '<br>' + esc(o.payment) + '</td>' +
+         '<td><select id="st' + o.id + '">' + opts(CFG.statuses, o.status) + '</select><br><button onclick="setStatus(' + o.id + ')">Update</button></td></tr>';
+  });
+  $('content').innerHTML = h + '</table></div>' + (db.orders.length ? '' : '<p>No orders yet.</p>');
+}
+function setStatus(id){ db.orders.find(function(o){ return o.id == id; }).status = $('st' + id).value; save(); notify('Order status updated'); adminOrders(); }
+
+// start
+renderNav();
+goHome();
 </script>
 </body>
 </html>

@@ -1,331 +1,392 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exp 4 - Railway Reservation System</title>
+<title>Train Reservation System</title>
 <style>
-  body { font-family: Arial, sans-serif; margin: 0; background: #eef1f6; color: #1b2233; font-size: 14px; }
-  header { background: #233a74; color: #fff; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  header h1 { margin: 0 auto 0 0; font-size: 21px; }
-  button { background: #233a74; color: #fff; border: 0; padding: 7px 12px; border-radius: 3px; cursor: pointer; margin: 2px; }
-  header button { background: #ffd34d; color: #233a74; }
-  .red { background: #a52a2a; }
-  main { max-width: 980px; margin: 20px auto; padding: 0 15px; }
-  form, .box { background: #fff; padding: 15px; border: 1px solid #c9d0de; max-width: 500px; margin-bottom: 15px; }
-  input, select { width: 100%; padding: 7px; margin: 4px 0; box-sizing: border-box; }
-  table { width: 100%; border-collapse: collapse; background: #fff; margin: 10px 0; }
-  th, td { border: 1px solid #c9d0de; padding: 6px; text-align: left; }
-  th { background: #dfe5f2; }
-  .row { display: flex; gap: 6px; }
-  .ticket { background: #fff; border: 2px dashed #233a74; padding: 15px; max-width: 600px; }
-  @media print { header, button, .noprint { display: none; } }
+  body{font-family:Arial,sans-serif;margin:0;display:flex;flex-direction:column;min-height:100vh}
+  header,footer{background:#2e7d32;color:#fff;text-align:center;padding:18px 10px}
+  header h1{margin:0;font-size:26px}
+  header p{margin:4px 0 0;font-size:14px;color:#d7ecd8}
+  footer{font-size:14px}
+  main{flex:1;width:100%;max-width:950px;margin:auto;padding:10px;box-sizing:border-box}
+  nav{background:#e8f5e9;padding:6px;text-align:center}
+  button{background:#2e7d32;color:#fff;border:none;padding:6px 12px;cursor:pointer;border-radius:3px;margin:2px}
+  button:hover{background:#43a047}
+  button.red{background:#a11}
+  h2,h3{color:#2e7d32}
+  .wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;margin:8px 0}
+  td,th{border:1px solid #999;padding:5px;text-align:left}
+  th{background:#c8e6c9}
+  input,select,textarea{margin:2px;padding:5px;max-width:100%;box-sizing:border-box}
+  .box{background:#f1f8e9;padding:10px;border-left:4px solid #2e7d32;margin:8px 0}
+  .msg{display:none;background:#fff3cd;border:1px solid #c9a400;padding:10px;width:100%;max-width:930px;margin:8px auto;box-sizing:border-box}
+  .seats{display:flex;flex-wrap:wrap;max-width:360px}
+  button.seat{width:44px;height:38px;margin:3px;background:#c8e6c9;color:#1b5e20;border:1px solid #2e7d32}
+  button.seat.sel{background:#2e7d32;color:#fff}
+  button.seat.taken{background:#999;color:#fff;border-color:#999;cursor:not-allowed}
+  .ticket{border:2px dashed #2e7d32;padding:14px;background:#fff}
+  @media print{ nav,.noprint,.msg{display:none !important} header,footer{padding:6px} }
 </style>
 </head>
 <body>
-<header><h1>Railway Reservation</h1><nav id="nav"></nav></header>
-<main>
 
-<section id="home">
-  <h2>Search Trains</h2>
-  <form onsubmit="searchTrains(event)">
-    From station <input id="sf" placeholder="e.g. Coimbatore" required>
-    To station <input id="st" placeholder="e.g. Chennai" required>
-    Date of journey <input type="date" id="sd" required>
-    <button>Find Trains</button>
-  </form>
-  <div id="trainRes"></div>
-  <h2>PNR Status</h2>
-  <form onsubmit="pnrStatus(event)"><input id="pnrIn" placeholder="Enter 10-digit PNR" required><button>Check Status</button></form>
-  <div id="pnrRes"></div>
-</section>
+<header>
+  <h1>Train Reservation System</h1>
+  <p>Search trains, choose seats and print your ticket</p>
+</header>
 
-<section id="book" hidden>
-  <h2>Passenger Details</h2>
-  <div class="box" id="bookInfo"></div>
-  <form onsubmit="confirmBooking(event)">
-    <div id="paxRows"></div>
-    <button type="button" onclick="addPax()">+ Add Passenger</button>
-    <p>Payment mode
-      <select id="payMode"><option>Online - Card</option><option>Online - UPI</option><option>Offline - Pay at Counter</option></select></p>
-    <p id="fareInfo"></p>
-    <button>Pay and Generate Ticket</button>
-  </form>
-</section>
+<nav id="nav"></nav>
+<div id="msg" class="msg"></div>
 
-<section id="ticketView" hidden>
-  <div class="ticket" id="ticketBox"></div>
-  <button onclick="window.print()">Print Ticket</button>
-</section>
+<main id="content"></main>
 
-<section id="login" hidden>
-  <h2>Login</h2>
-  <form onsubmit="login(event)">
-    <input id="lu" placeholder="Username" required>
-    <input id="lp" type="password" placeholder="Password" required>
-    <button>Login</button>
-    <p><small>Admin login: admin / admin123</small></p>
-  </form>
-</section>
-
-<section id="register" hidden>
-  <h2>Register</h2>
-  <form onsubmit="register(event)">
-    <input id="rn" placeholder="Full name" required>
-    <input id="ru" placeholder="Username" required>
-    <input id="re" type="email" placeholder="Email" required>
-    <input id="rp" type="password" placeholder="Password" required>
-    <button>Register</button>
-  </form>
-</section>
-
-<section id="dashboard" hidden>
-  <h2>My Reservations</h2>
-  <div id="myList"></div>
-  <h3>Cancel Ticket</h3>
-  <form onsubmit="cancelRequest(event)"><input id="cpnr" placeholder="PNR number" required><button class="red">Request Cancellation</button></form>
-</section>
-
-<!-- ADMIN -->
-<section id="adminTrains" hidden>
-  <h2>Add / Update Train</h2>
-  <form onsubmit="saveTrain(event)">
-    <input id="tno" placeholder="Train number" required>
-    <input id="tname" placeholder="Train name" required>
-    <div class="row"><input id="tfrom" placeholder="From" required><input id="tto" placeholder="To" required></div>
-    <input id="tvia" placeholder="Via stations (comma separated)">
-    <div class="row"><input type="time" id="tdep" required><input type="time" id="tarr" required></div>
-    <input id="tzone" placeholder="Zone (e.g. Southern Railway)" required>
-    <b>Seats and fare by class</b>
-    <div class="row"><input type="number" id="slS" placeholder="SL seats" required><input type="number" id="slF" placeholder="SL fare" required></div>
-    <div class="row"><input type="number" id="a3S" placeholder="3A seats" required><input type="number" id="a3F" placeholder="3A fare" required></div>
-    <div class="row"><input type="number" id="a2S" placeholder="2A seats" required><input type="number" id="a2F" placeholder="2A fare" required></div>
-    Weekend fare increase % <input type="number" id="tweek" value="10">
-    <button>Save Train</button>
-  </form>
-  <div id="trainList"></div>
-</section>
-
-<section id="adminBook" hidden>
-  <h2>Payments and Bookings</h2><div id="payList"></div>
-  <h2>Cancellation Requests</h2><div id="cancelList"></div>
-  <h2>Refund Rules</h2>
-  <form onsubmit="saveRules(event)">
-    2 or more days before journey (%) <input type="number" id="r2">
-    1 day before journey (%) <input type="number" id="r1">
-    On journey day (%) <input type="number" id="r0">
-    <button>Save Rules</button>
-  </form>
-</section>
-</main>
+<footer>
+  &copy; 2026 Train Reservation System | Help: help@trainreserve.com
+</footer>
 
 <script>
-const db = {
-  get: (k, d) => JSON.parse(localStorage.getItem(k)) ?? d,
-  set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+// ---------- DATA (saved in browser localStorage) ----------
+var CLASSES = ['Sleeper', 'AC 3 Tier', 'AC 2 Tier', 'First AC'];
+function today(){ return new Date().toISOString().slice(0,10); }
+function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0,10); }
+
+var db = JSON.parse(localStorage.getItem('train_simple') || 'null') || {
+  users: [
+    {u:'admin',   p:'admin123', name:'Administrator',  email:'admin@trainreserve.com', phone:'', role:'admin'},
+    {u:'student', p:'1234',     name:'Demo Passenger', email:'user@mail.com',          phone:'9999999999', role:'user'}
+  ],
+  trains: [
+    {id:1, number:'12671', name:'Nilgiri Express', from:'Coimbatore', to:'Chennai',   date:addDays(today(),1), dep:'21:15', arr:'05:30',
+     classes:{'Sleeper':{seats:30,price:450}, 'AC 3 Tier':{seats:20,price:1150}, 'AC 2 Tier':{seats:12,price:1650}, 'First AC':{seats:6,price:2800}}},
+    {id:2, number:'16022', name:'Kaveri Superfast', from:'Chennai', to:'Bangalore', date:addDays(today(),2), dep:'06:00', arr:'11:30',
+     classes:{'Sleeper':{seats:30,price:300}, 'AC 3 Tier':{seats:16,price:800}, 'AC 2 Tier':{seats:0,price:0}, 'First AC':{seats:0,price:0}}},
+    {id:3, number:'22615', name:'Pandian Link', from:'Coimbatore', to:'Madurai', date:addDays(today(),3), dep:'14:20', arr:'19:10',
+     classes:{'Sleeper':{seats:24,price:250}, 'AC 3 Tier':{seats:12,price:700}, 'AC 2 Tier':{seats:8,price:950}, 'First AC':{seats:0,price:0}}}
+  ],
+  bookings: []   // {id,pnr,user,trainId,cls,seats:[..],passengers:[{name,age,gender}],total,status,booked}
 };
-const $ = id => document.getElementById(id);
-const today = () => new Date().toISOString().slice(0, 10);
-const CLASSES = { SL: 'Sleeper', '3A': 'AC 3 Tier', '2A': 'AC 2 Tier' };
-const RAC_LIMIT = 4;
+var me = null, view = '', selTrain = 0, selCls = '', selected = [];
 
-if (!db.get('rr_trains')) db.set('rr_trains', [
-  { no: '12676', name: 'Kovai Express', from: 'Coimbatore', to: 'Chennai', via: 'Tiruppur, Erode, Salem, Katpadi', dep: '15:15', arr: '23:00', zone: 'Southern Railway', weekend: 10,
-    cls: { SL: { seats: 6, fare: 315 }, '3A': { seats: 4, fare: 810 }, '2A': { seats: 2, fare: 1150 } } },
-  { no: '12244', name: 'Shatabdi Express', from: 'Coimbatore', to: 'Chennai', via: 'Erode, Salem', dep: '06:10', arr: '13:20', zone: 'Southern Railway', weekend: 10,
-    cls: { SL: { seats: 0, fare: 0 }, '3A': { seats: 6, fare: 950 }, '2A': { seats: 4, fare: 1400 } } }
-]);
-if (!db.get('rr_rules')) db.set('rr_rules', { d2: 75, d1: 50, d0: 25 });
-let me = db.get('rr_session', null), sel = null;
-
-function show(id) {
-  document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== id);
-  if (window['r_' + id]) window['r_' + id]();
+function save(){ localStorage.setItem('train_simple', JSON.stringify(db)); }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function nextId(arr){ return arr.length ? Math.max.apply(null, arr.map(function(a){return a.id;})) + 1 : 1; }
+function getTrain(id){ return db.trains.find(function(t){return t.id==id;}); }
+function takenSeats(trainId, cls){
+  var t = [];
+  db.bookings.forEach(function(b){ if(b.trainId==trainId && b.cls==cls && b.status=='Confirmed') t = t.concat(b.seats); });
+  return t;
 }
-function nav() {
-  let b = [['home', 'Search / PNR']];
-  if (!me) b.push(['login', 'Login'], ['register', 'Register']);
-  else if (me.role === 'admin') b.push(['adminTrains', 'Trains & Fares'], ['adminBook', 'Payments & Refunds']);
-  else b.push(['dashboard', 'My Reservations']);
-  $('nav').innerHTML = b.map(x => `<button onclick="show('${x[0]}')">${x[1]}</button>`).join('') +
-    (me ? `<button onclick="logout()">Logout</button>` : '');
+function freeCount(t, cls){ return t.classes[cls].seats - takenSeats(t.id, cls).length; }
+function timeOfDay(t){
+  var h = +t.slice(0,2);
+  return h >= 5 && h < 12 ? 'Morning' : h >= 12 && h < 17 ? 'Afternoon' : h >= 17 && h < 21 ? 'Evening' : 'Night';
 }
 
-// ---------- auth ----------
-function register(e) {
-  e.preventDefault();
-  const users = db.get('rr_users', []);
-  if (users.find(u => u.user === $('ru').value)) return alert('Username already taken');
-  users.push({ name: $('rn').value, user: $('ru').value, email: $('re').value, pass: $('rp').value });
-  db.set('rr_users', users); alert('Registered. Please login.'); e.target.reset(); show('login');
+// ---------- MESSAGES (in-page, work even where pop-ups are blocked) ----------
+var msgTimer = null, pending = null;
+function notify(text){
+  var m = $('msg'); m.textContent = text; m.style.display = 'block';
+  window.scrollTo(0, 0);
+  clearTimeout(msgTimer); msgTimer = setTimeout(function(){ m.style.display = 'none'; }, 8000);
 }
-function login(e) {
-  e.preventDefault();
-  const u = $('lu').value, p = $('lp').value;
-  if (u === 'admin' && p === 'admin123') me = { user: 'admin', role: 'admin' };
-  else if (db.get('rr_users', []).find(x => x.user === u && x.pass === p)) me = { user: u, role: 'user' };
-  else return alert('Wrong username or password');
-  db.set('rr_session', me); e.target.reset(); nav(); show(me.role === 'admin' ? 'adminTrains' : 'home');
+function askConfirm(text, fn){
+  pending = fn; clearTimeout(msgTimer);
+  var m = $('msg'); m.innerHTML = esc(text) + ' <button onclick="runPending(true)">Yes</button><button class="red" onclick="runPending(false)">No</button>';
+  m.style.display = 'block'; window.scrollTo(0, 0);
 }
-function logout() { me = null; localStorage.removeItem('rr_session'); nav(); show('home'); }
+function runPending(yes){ $('msg').style.display = 'none'; var f = pending; pending = null; if(yes && f) f(); }
 
-// ---------- seat allocation (CNF -> RAC -> WL) ----------
-function allocate(trainNo, date, cls) {
-  const train = db.get('rr_trains').find(t => t.no === trainNo);
-  const list = db.get('rr_bookings', []);
-  let n = 0;
-  list.filter(b => b.trainNo === trainNo && b.date === date && b.cls === cls && b.status !== 'Cancelled')
-    .sort((a, b) => a.pnr - b.pnr)
-    .forEach(b => b.pax.forEach(p => {
-      n++;
-      const seats = train.cls[cls].seats;
-      p.status = n <= seats ? `CNF / ${cls}-${n}` : n <= seats + RAC_LIMIT ? `RAC ${n - seats}` : `WL ${n - seats - RAC_LIMIT}`;
-    }));
-  db.set('rr_bookings', list);
-}
-function availability(t, date, cls) {
-  const used = db.get('rr_bookings', []).filter(b => b.trainNo === t.no && b.date === date && b.cls === cls && b.status !== 'Cancelled')
-    .reduce((s, b) => s + b.pax.length, 0);
-  const free = t.cls[cls].seats - used;
-  if (free > 0) return 'AVAILABLE ' + free;
-  if (free > -RAC_LIMIT) return 'RAC ' + (RAC_LIMIT + free);
-  return 'WL ' + (-free - RAC_LIMIT + 1);
-}
-function fareFor(t, cls, date) {
-  const day = new Date(date).getDay();
-  const base = t.cls[cls].fare;
-  return day === 0 || day === 6 ? Math.round(base * (1 + t.weekend / 100)) : base;
-}
+// ---------- REAL-TIME SEAT UPDATES (other tabs / windows) ----------
+window.addEventListener('storage', function(e){
+  if(e.key != 'train_simple' || !e.newValue) return;
+  db = JSON.parse(e.newValue);
+  if(me) me = db.users.find(function(u){ return u.u == me.u; }) || null;
+  if(view == 'search') runSearch();
+  if(view == 'train' && getTrain(selTrain)){
+    selected = selected.filter(function(n){ return takenSeats(selTrain, selCls).indexOf(n) < 0; });
+    renderSeats();
+  }
+});
 
-// ---------- search & booking ----------
-function searchTrains(e) {
-  e.preventDefault();
-  const f = $('sf').value.toLowerCase(), to = $('st').value.toLowerCase(), d = $('sd').value;
-  if (d < today()) return alert('Journey date cannot be in the past');
-  const res = db.get('rr_trains').filter(t => t.from.toLowerCase() === f && t.to.toLowerCase() === to);
-  $('trainRes').innerHTML = res.length ? '<table><tr><th>Train</th><th>Departs / Arrives</th><th>Via</th>' +
-    Object.keys(CLASSES).map(c => `<th>${c}</th>`).join('') + '</tr>' +
-    res.map(t => `<tr><td>${t.no}<br>${t.name}</td><td>${t.dep} / ${t.arr}</td><td>${t.via}</td>` +
-      Object.keys(CLASSES).map(c => t.cls[c].seats ? `<td>${availability(t, d, c)}<br>Rs. ${fareFor(t, c, d)}<br>
-      <button onclick="startBook('${t.no}','${d}','${c}')">Book</button></td>` : '<td>-</td>').join('') + '</tr>').join('') + '</table>'
-    : '<p>No trains found between these stations.</p>';
+// ---------- NAVIGATION ----------
+function renderNav(){
+  var h = '<button onclick="searchPage()">Search Trains</button> | ';
+  if(!me){
+    h += '<button onclick="loginPage()">Login</button><button onclick="registerPage()">Register</button>';
+  } else if(me.role == 'admin'){
+    h += '<button onclick="adminHome()">Dashboard</button>' +
+         '<button onclick="adminTrains()">Trains and Seats</button>' +
+         '<button onclick="adminBookings()">Reservations</button>' +
+         '<button onclick="adminUsers()">Users</button>' +
+         '<button onclick="logout()">Logout (' + esc(me.u) + ')</button>';
+  } else {
+    h += '<button onclick="dashboard()">My Dashboard</button>' +
+         '<button onclick="logout()">Logout (' + esc(me.u) + ')</button>';
+  }
+  $('nav').innerHTML = h;
 }
-function startBook(no, date, cls) {
-  if (!me || me.role !== 'user') { alert('Please login with valid credentials to reserve'); return show('login'); }
-  const t = db.get('rr_trains').find(x => x.no === no);
-  sel = { t, date, cls };
-  $('bookInfo').innerHTML = `<b>${t.no} ${t.name}</b><br>${t.from} to ${t.to} on ${date}<br>Class: ${CLASSES[cls]} | Status now: ${availability(t, date, cls)}`;
-  $('paxRows').innerHTML = ''; addPax(); show('book');
+function logout(){ me = null; renderNav(); searchPage(); }
+
+// ---------- LOGIN / REGISTER ----------
+function loginPage(){
+  view = 'login';
+  $('content').innerHTML = '<h2>Login</h2>' +
+    '<input id="lu" placeholder="Username"><br><input id="lp" type="password" placeholder="Password"><br>' +
+    '<button onclick="login()">Login</button><p>Demo: admin / admin123 &nbsp;|&nbsp; student / 1234</p>';
 }
-function addPax() {
-  if ($('paxRows').children.length >= 6) return alert('Maximum 6 passengers per ticket');
-  const div = document.createElement('div');
-  div.className = 'row';
-  div.innerHTML = `<input placeholder="Passenger name" required><input type="number" placeholder="Age" min="1" required>
-    <select><option>M</option><option>F</option></select>`;
-  $('paxRows').appendChild(div); updateFare();
+function login(){
+  var u = db.users.find(function(x){ return x.u==$('lu').value && x.p==$('lp').value; });
+  if(!u){ notify('Wrong username or password'); return; }
+  me = u; renderNav();
+  me.role == 'admin' ? adminHome() : dashboard();
 }
-function updateFare() { $('fareInfo').textContent = 'Total fare: Rs. ' + fareFor(sel.t, sel.cls, sel.date) * $('paxRows').children.length; }
-function confirmBooking(e) {
-  e.preventDefault();
-  const pax = [...$('paxRows').children].map(r => { const i = r.querySelectorAll('input,select'); return { name: i[0].value, age: i[1].value, gender: i[2].value }; });
-  const pnr = String(Date.now()).slice(-10);
-  const list = db.get('rr_bookings', []);
-  list.push({ pnr, user: me.user, trainNo: sel.t.no, date: sel.date, cls: sel.cls, pax,
-    amount: fareFor(sel.t, sel.cls, sel.date) * pax.length, payMode: $('payMode').value, bookedOn: today(), status: 'Booked', refund: 0 });
-  db.set('rr_bookings', list);
-  allocate(sel.t.no, sel.date, sel.cls);
-  alert('Payment successful. Your PNR is ' + pnr + '. Confirmation email sent.');
-  showTicket(pnr);
+function registerPage(){
+  view = 'register';
+  $('content').innerHTML = '<h2>Register</h2>' +
+    '<input id="rn" placeholder="Full name"><br><input id="re" placeholder="Email"><br>' +
+    '<input id="rph" placeholder="Phone"><br><input id="ru" placeholder="Username"><br>' +
+    '<input id="rp" type="password" placeholder="Password"><br><button onclick="register()">Register</button>';
 }
-function showTicket(pnr) {
-  const b = db.get('rr_bookings', []).find(x => x.pnr === pnr);
-  const t = db.get('rr_trains').find(x => x.no === b.trainNo);
-  $('ticketBox').innerHTML = `<h2>E-Ticket</h2><p><b>PNR: ${b.pnr}</b> | Status: ${b.status}</p>
-    <p>${t.no} ${t.name}<br>${t.from} (${t.dep}) to ${t.to} (${t.arr})<br>Date: ${b.date} | Class: ${CLASSES[b.cls]}</p>
-    <table><tr><th>Name</th><th>Age</th><th>Gender</th><th>Seat / Status</th></tr>` +
-    b.pax.map(p => `<tr><td>${p.name}</td><td>${p.age}</td><td>${p.gender}</td><td>${b.status === 'Cancelled' ? 'Cancelled' : p.status}</td></tr>`).join('') +
-    `</table><p>Fare paid: Rs. ${b.amount} (${b.payMode})${b.refund ? ' | Refunded: Rs. ' + b.refund : ''}</p>`;
-  show('ticketView');
-}
-function pnrStatus(e) {
-  e.preventDefault();
-  const b = db.get('rr_bookings', []).find(x => x.pnr === $('pnrIn').value.trim());
-  $('pnrRes').innerHTML = b ? `<table><tr><th>Passenger</th><th>Status</th></tr>` +
-    b.pax.map(p => `<tr><td>${p.name}</td><td>${b.status === 'Cancelled' ? 'Cancelled' : p.status}</td></tr>`).join('') +
-    `</table><p>Train ${b.trainNo} on ${b.date}, class ${b.cls}. Booking: ${b.status}</p>` : '<p>PNR not found.</p>';
-}
-function r_dashboard() {
-  const mine = db.get('rr_bookings', []).filter(b => b.user === me.user);
-  $('myList').innerHTML = mine.length ? '<table><tr><th>PNR</th><th>Train</th><th>Date</th><th>Class</th><th>Passengers</th><th>Amount</th><th>Status</th><th></th></tr>' +
-    mine.map(b => `<tr><td>${b.pnr}</td><td>${b.trainNo}</td><td>${b.date}</td><td>${b.cls}</td><td>${b.pax.length}</td><td>Rs. ${b.amount}</td>
-    <td>${b.status}${b.refund ? ' (refund Rs. ' + b.refund + ')' : ''}</td><td><button onclick="showTicket('${b.pnr}')">View / Print</button></td></tr>`).join('') + '</table>'
-    : '<p>No reservations yet.</p>';
-}
-function cancelRequest(e) {
-  e.preventDefault();
-  const list = db.get('rr_bookings', []);
-  const b = list.find(x => x.pnr === $('cpnr').value.trim() && x.user === me.user);
-  if (!b) return alert('PNR not found in your bookings');
-  if (b.status !== 'Booked') return alert('This ticket is already ' + b.status);
-  b.status = 'Cancel Requested'; db.set('rr_bookings', list);
-  e.target.reset(); alert('Cancellation request sent to admin'); r_dashboard();
+function register(){
+  var u = $('ru').value.trim();
+  if(!u || !$('rp').value || !$('rn').value){ notify('Fill name, username and password'); return; }
+  if(db.users.some(function(x){return x.u==u;})){ notify('Username already taken'); return; }
+  db.users.push({u:u, p:$('rp').value, name:$('rn').value, email:$('re').value, phone:$('rph').value, role:'user'});
+  save(); notify('Registered successfully. Please login.'); loginPage();
 }
 
-// ---------- admin ----------
-function r_adminTrains() {
-  $('trainList').innerHTML = '<table><tr><th>No</th><th>Name</th><th>Route</th><th>Zone</th><th>SL</th><th>3A</th><th>2A</th><th></th></tr>' +
-    db.get('rr_trains').map(t => `<tr><td>${t.no}</td><td>${t.name}</td><td>${t.from} - ${t.to}<br>${t.dep}-${t.arr}</td><td>${t.zone}</td>` +
-      Object.keys(CLASSES).map(c => `<td>${t.cls[c].seats} seats<br>Rs. ${t.cls[c].fare}</td>`).join('') +
-      `<td><button onclick="editTrain('${t.no}')">Edit</button><button class="red" onclick="delTrain('${t.no}')">Delete</button></td></tr>`).join('') + '</table>';
+// ---------- SEARCH TRAINS ----------
+function searchPage(){
+  view = 'search';
+  $('content').innerHTML = '<h2>Search Trains</h2>' +
+    '<input id="sf" placeholder="From"> <input id="st" placeholder="To"> ' +
+    '<input id="sd" type="date" min="' + today() + '"> ' +
+    '<select id="stm"><option value="">Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Night</option></select> ' +
+    '<button onclick="runSearch()">Search</button><div id="res"></div>';
+  runSearch();
 }
-function saveTrain(e) {
-  e.preventDefault();
-  const list = db.get('rr_trains').filter(t => t.no !== $('tno').value);
-  list.push({ no: $('tno').value, name: $('tname').value, from: $('tfrom').value, to: $('tto').value, via: $('tvia').value,
-    dep: $('tdep').value, arr: $('tarr').value, zone: $('tzone').value, weekend: +$('tweek').value,
-    cls: { SL: { seats: +$('slS').value, fare: +$('slF').value }, '3A': { seats: +$('a3S').value, fare: +$('a3F').value }, '2A': { seats: +$('a2S').value, fare: +$('a2F').value } } });
-  db.set('rr_trains', list); e.target.reset(); alert('Train saved'); r_adminTrains();
-}
-function editTrain(no) {
-  const t = db.get('rr_trains').find(x => x.no === no);
-  $('tno').value = t.no; $('tname').value = t.name; $('tfrom').value = t.from; $('tto').value = t.to; $('tvia').value = t.via;
-  $('tdep').value = t.dep; $('tarr').value = t.arr; $('tzone').value = t.zone; $('tweek').value = t.weekend;
-  $('slS').value = t.cls.SL.seats; $('slF').value = t.cls.SL.fare; $('a3S').value = t.cls['3A'].seats; $('a3F').value = t.cls['3A'].fare;
-  $('a2S').value = t.cls['2A'].seats; $('a2F').value = t.cls['2A'].fare;
-}
-function delTrain(no) { if (confirm('Delete train ' + no + '?')) { db.set('rr_trains', db.get('rr_trains').filter(t => t.no !== no)); r_adminTrains(); } }
-
-function refundPercent(date) {
-  const r = db.get('rr_rules');
-  const days = Math.round((new Date(date) - new Date(today())) / 86400000);
-  return days >= 2 ? r.d2 : days === 1 ? r.d1 : days === 0 ? r.d0 : 0;
-}
-function r_adminBook() {
-  const list = db.get('rr_bookings', []);
-  $('payList').innerHTML = '<table><tr><th>PNR</th><th>User</th><th>Train</th><th>Date</th><th>Amount</th><th>Payment</th><th>Booked on</th><th>Status</th></tr>' +
-    list.map(b => `<tr><td>${b.pnr}</td><td>${b.user}</td><td>${b.trainNo}</td><td>${b.date}</td><td>Rs. ${b.amount}</td><td>${b.payMode}</td><td>${b.bookedOn}</td><td>${b.status}</td></tr>`).join('') + '</table>';
-  const req = list.filter(b => b.status === 'Cancel Requested');
-  $('cancelList').innerHTML = req.length ? '<table><tr><th>PNR</th><th>Fare</th><th>Refund %</th><th>Refund amount</th><th></th></tr>' +
-    req.map(b => { const p = refundPercent(b.date); return `<tr><td>${b.pnr}</td><td>Rs. ${b.amount}</td><td>${p}%</td><td>Rs. ${Math.round(b.amount * p / 100)}</td>
-    <td><button onclick="approveRefund('${b.pnr}')">Approve Refund</button></td></tr>`; }).join('') + '</table>' : '<p>No pending requests.</p>';
-  const r = db.get('rr_rules'); $('r2').value = r.d2; $('r1').value = r.d1; $('r0').value = r.d0;
-}
-function approveRefund(pnr) {
-  const list = db.get('rr_bookings', []);
-  const b = list.find(x => x.pnr === pnr);
-  b.refund = Math.round(b.amount * refundPercent(b.date) / 100);
-  b.status = 'Cancelled';
-  db.set('rr_bookings', list);
-  allocate(b.trainNo, b.date, b.cls);   // move RAC / WL passengers up
-  alert('Rs. ' + b.refund + ' refunded to passenger'); r_adminBook();
-}
-function saveRules(e) {
-  e.preventDefault();
-  db.set('rr_rules', { d2: +$('r2').value, d1: +$('r1').value, d0: +$('r0').value }); alert('Refund rules saved'); r_adminBook();
+function runSearch(){
+  var f = $('sf').value.toLowerCase(), t = $('st').value.toLowerCase(), d = $('sd').value, tm = $('stm').value;
+  var list = db.trains.filter(function(x){
+    return x.date >= today() && x.from.toLowerCase().indexOf(f) >= 0 && x.to.toLowerCase().indexOf(t) >= 0 &&
+           (!d || x.date == d) && (!tm || timeOfDay(x.dep) == tm);
+  });
+  var h = '<div class="wrap"><table><tr><th>Train</th><th>Route</th><th>Date</th><th>Dep / Arr</th><th>Classes (seats left)</th><th></th></tr>';
+  list.forEach(function(x){
+    var cl = CLASSES.filter(function(c){ return x.classes[c].seats > 0; }).map(function(c){
+      return c + ': ' + freeCount(x, c) + ' (Rs. ' + x.classes[c].price + ')';
+    }).join('<br>');
+    h += '<tr><td>' + esc(x.number) + '<br>' + esc(x.name) + '</td><td>' + esc(x.from) + ' to ' + esc(x.to) + '</td><td>' + x.date + '</td><td>' + x.dep + ' / ' + x.arr +
+         '</td><td>' + cl + '</td><td><button onclick="viewTrain(' + x.id + ')">View / Book</button></td></tr>';
+  });
+  $('res').innerHTML = h + '</table></div>' + (list.length ? '' : '<p>No trains found.</p>');
 }
 
-nav(); show('home');
+// ---------- TRAIN DETAILS + SEAT SELECTION ----------
+function viewTrain(id, keep){
+  var t = getTrain(id);
+  view = 'train'; selTrain = id;
+  var offered = CLASSES.filter(function(c){ return t.classes[c].seats > 0; });
+  if(!keep){ selected = []; selCls = offered[0] || ''; }
+  var opts = offered.map(function(c){ return '<option' + (c == selCls ? ' selected' : '') + '>' + c + '</option>'; }).join('');
+  $('content').innerHTML = '<h2>' + esc(t.number) + ' ' + esc(t.name) + '</h2>' +
+    '<p>' + esc(t.from) + ' to ' + esc(t.to) + ' | ' + t.date + ' | Departs ' + t.dep + ', arrives ' + t.arr + '</p>' +
+    (offered.length ? 'Class: <select id="cls" onchange="changeClass()">' + opts + '</select>' +
+    '<h3>Select Seats (max 6)</h3><div class="seats" id="seats"></div><div class="box" id="selinfo"></div>' +
+    '<button onclick="toPassengers()">Continue to Passenger Details</button>' : '<p>No classes available on this train.</p>') +
+    '<button class="red" onclick="searchPage()">Back</button>' +
+    '<p>Seat availability updates automatically when another window makes a booking.</p>';
+  if(offered.length) renderSeats();
+}
+function changeClass(){ selCls = $('cls').value; selected = []; renderSeats(); }
+function renderSeats(){
+  var t = getTrain(selTrain), c = t.classes[selCls], tk = takenSeats(selTrain, selCls), h = '';
+  for(var n = 1; n <= c.seats; n++){
+    var isTaken = tk.indexOf(n) >= 0;
+    var cls = isTaken ? 'seat taken' : selected.indexOf(n) >= 0 ? 'seat sel' : 'seat';
+    h += '<button class="' + cls + '" ' + (isTaken ? 'disabled' : 'onclick="toggleSeat(' + n + ')"') + '>' + n + '</button>';
+  }
+  $('seats').innerHTML = h;
+  $('selinfo').textContent = (c.seats - tk.length) + ' of ' + c.seats + ' seats free | Fare Rs. ' + c.price + ' per seat | ' +
+    (selected.length ? 'Selected: ' + selected.join(', ') + ' | Total: Rs. ' + (selected.length * c.price) : 'No seats selected. Grey seats are booked.');
+}
+function toggleSeat(n){
+  var i = selected.indexOf(n);
+  if(i >= 0) selected.splice(i, 1);
+  else if(selected.length >= 6){ notify('You can select at most 6 seats per booking'); return; }
+  else selected.push(n);
+  selected.sort(function(a, b){ return a - b; });
+  renderSeats();
+}
+
+// ---------- PASSENGER DETAILS + PAYMENT ----------
+function toPassengers(){
+  if(!me){ notify('Please login to continue booking'); loginPage(); return; }
+  if(me.role != 'user'){ notify('Please login as a passenger to book'); return; }
+  if(!selected.length){ notify('Select at least one seat'); return; }
+  var t = getTrain(selTrain), c = t.classes[selCls];
+  var h = '<h2>Passenger Details</h2><div class="box">' + esc(t.number) + ' ' + esc(t.name) + ' | ' + esc(t.from) + ' to ' + esc(t.to) + ' | ' + t.date +
+          '<br>Class: ' + selCls + ' | Seats: ' + selected.join(', ') + ' | Total: Rs. ' + (selected.length * c.price) + '</div>';
+  selected.forEach(function(n, k){
+    h += '<b>Seat ' + n + '</b><br><input id="pn' + k + '" placeholder="Passenger name"' + (k == 0 ? ' value="' + esc(me.name) + '"' : '') + '> ' +
+         '<input id="pa' + k + '" type="number" min="1" max="120" placeholder="Age" style="width:80px"> ' +
+         '<select id="pg' + k + '"><option>Male</option><option>Female</option><option>Other</option></select><br>';
+  });
+  h += '<h3>Payment (demo only)</h3><input id="cc" placeholder="Card number" maxlength="19"><br>' +
+       '<button onclick="pay()">Pay and Confirm Reservation</button><button class="red" onclick="viewTrain(' + selTrain + ', true)">Back</button>';
+  $('content').innerHTML = h;
+}
+function pay(){
+  var t = getTrain(selTrain), c = t.classes[selCls], pax = [];
+  for(var k = 0; k < selected.length; k++){
+    var n = $('pn' + k).value.trim(), a = $('pa' + k).value;
+    if(!n || !a){ notify('Enter name and age for every passenger'); return; }
+    pax.push({name:n, age:a, gender:$('pg' + k).value});
+  }
+  if($('cc').value.replace(/\D/g, '').length < 12){ notify('Enter a valid card number (demo payment, nothing is stored)'); return; }
+  var tk = takenSeats(selTrain, selCls);
+  if(selected.some(function(s){ return tk.indexOf(s) >= 0; })){
+    notify('Some seats were just booked by someone else. Please choose again.'); selected = []; viewTrain(selTrain, true); return;
+  }
+  var id = nextId(db.bookings);
+  db.bookings.push({id:id, pnr:'PNR' + (1000000 + id * 37), user:me.u, trainId:selTrain, cls:selCls, seats:selected.slice(), passengers:pax,
+                    total:selected.length * c.price, status:'Confirmed', booked:today()});
+  save(); selected = [];
+  ticketPage(id);
+  notify('Payment successful. Reservation confirmed. A confirmation email has been sent to ' + (me.email || 'your email') + '.');
+}
+
+// ---------- DASHBOARD, TICKET, CANCEL ----------
+function bookingTable(list, admin){
+  var h = '<div class="wrap"><table><tr><th>PNR</th>' + (admin ? '<th>User</th>' : '') +
+          '<th>Train</th><th>Route</th><th>Date</th><th>Class</th><th>Seats</th><th>Total</th><th>Status</th><th>Action</th></tr>';
+  list.forEach(function(k){
+    var t = getTrain(k.trainId) || {number:'-', name:'(deleted)', from:'-', to:'-', date:'-'};
+    h += '<tr><td>' + k.pnr + '</td>' + (admin ? '<td>' + esc(k.user) + '</td>' : '') + '<td>' + esc(t.number) + ' ' + esc(t.name) + '</td><td>' + esc(t.from) + ' to ' + esc(t.to) +
+         '</td><td>' + t.date + '</td><td>' + k.cls + '</td><td>' + k.seats.join(', ') + '</td><td>Rs. ' + k.total + '</td><td>' + k.status + '</td><td>' +
+         '<button onclick="ticketPage(' + k.id + ')">Ticket</button>' +
+         (k.status == 'Confirmed' ? '<button class="red" onclick="cancelBooking(' + k.id + ')">Cancel</button>' : '') + '</td></tr>';
+  });
+  return h + '</table></div>';
+}
+function dashboard(){
+  view = 'dashboard';
+  var list = db.bookings.filter(function(k){ return k.user == me.u; });
+  $('content').innerHTML = '<h2>My Dashboard</h2><div class="box">Name: ' + esc(me.name) + '<br>Email: ' + esc(me.email) + '<br>Phone: ' + esc(me.phone) + '</div>' +
+    '<h3>My Reservations</h3>' + (list.length ? bookingTable(list, false) : '<p>No reservations yet.</p>');
+}
+function ticketPage(id){
+  view = 'ticket';
+  var k = db.bookings.find(function(x){ return x.id == id; });
+  var t = getTrain(k.trainId) || {number:'-', name:'(deleted)', from:'-', to:'-', date:'-', dep:'-', arr:'-'};
+  var h = '<h2>E-Ticket</h2><div class="ticket"><h3 style="margin-top:0">PNR: ' + k.pnr + ' (' + k.status + ')</h3>' +
+    '<p><b>' + esc(t.number) + ' ' + esc(t.name) + '</b><br>' + esc(t.from) + ' to ' + esc(t.to) + '<br>Date: ' + t.date + ' | Departs ' + t.dep + ' | Arrives ' + t.arr + '</p>' +
+    '<p>Class: ' + k.cls + ' | Booked on: ' + k.booked + ' | Booked by: ' + esc(k.user) + '</p>' +
+    '<table><tr><th>Seat</th><th>Passenger</th><th>Age</th><th>Gender</th></tr>';
+  k.passengers.forEach(function(p, i){ h += '<tr><td>' + k.seats[i] + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.age) + '</td><td>' + p.gender + '</td></tr>'; });
+  h += '</table><p><b>Total paid: Rs. ' + k.total + '</b></p></div>' +
+    '<div class="noprint"><button onclick="window.print()">Print Ticket</button>' +
+    '<button class="red" onclick="' + (me.role == 'admin' ? 'adminBookings()' : 'dashboard()') + '">Back</button>' +
+    '<p>If printing does nothing, open this file directly in your browser and try again.</p></div>';
+  $('content').innerHTML = h;
+}
+function cancelBooking(id){
+  askConfirm('Cancel reservation #' + id + '? The seats will be released.', function(){
+    db.bookings.find(function(k){ return k.id == id; }).status = 'Cancelled';
+    save(); notify('Reservation cancelled');
+    me.role == 'admin' ? adminBookings() : dashboard();
+  });
+}
+
+// ---------- ADMIN: DASHBOARD ----------
+function adminHome(){
+  view = 'adminhome';
+  var ok = db.bookings.filter(function(k){ return k.status == 'Confirmed'; });
+  var rev = ok.reduce(function(s, k){ return s + k.total; }, 0);
+  $('content').innerHTML = '<h2>Admin Dashboard</h2><div class="box">Registered users: ' + db.users.filter(function(u){ return u.role == 'user'; }).length +
+    '<br>Trains scheduled: ' + db.trains.length + '<br>Reservations: ' + db.bookings.length + ' (confirmed ' + ok.length + ', cancelled ' + (db.bookings.length - ok.length) + ')' +
+    '<br>Total revenue: Rs. ' + rev + '</div>';
+}
+
+// ---------- ADMIN: TRAINS, SCHEDULES AND SEAT AVAILABILITY ----------
+function adminTrains(){
+  view = 'admintrains';
+  var h = '<h2>Trains and Seat Availability</h2><button onclick="trainForm(0)">Add New Train</button>' +
+          '<div class="wrap"><table><tr><th>Train</th><th>Route</th><th>Date</th><th>Dep / Arr</th><th>Seats free / total</th><th>Action</th></tr>';
+  db.trains.forEach(function(t){
+    var s = CLASSES.filter(function(c){ return t.classes[c].seats > 0; }).map(function(c){ return c + ': ' + freeCount(t, c) + ' / ' + t.classes[c].seats; }).join('<br>');
+    h += '<tr><td>' + esc(t.number) + '<br>' + esc(t.name) + '</td><td>' + esc(t.from) + ' to ' + esc(t.to) + '</td><td>' + t.date + '</td><td>' + t.dep + ' / ' + t.arr +
+         '</td><td>' + s + '</td><td><button onclick="trainForm(' + t.id + ')">Update</button><button class="red" onclick="delTrain(' + t.id + ')">Delete</button></td></tr>';
+  });
+  $('content').innerHTML = h + '</table></div>';
+}
+function trainForm(id){
+  var t = id ? getTrain(id) : {number:'', name:'', from:'', to:'', date:today(), dep:'08:00', arr:'12:00',
+    classes:{'Sleeper':{seats:30,price:400}, 'AC 3 Tier':{seats:20,price:1000}, 'AC 2 Tier':{seats:0,price:0}, 'First AC':{seats:0,price:0}}};
+  var h = '<h2>' + (id ? 'Update Train' : 'Add Train') + '</h2>' +
+    'Train number:<br><input id="tn" value="' + esc(t.number) + '"><br>' +
+    'Train name:<br><input id="tnm" value="' + esc(t.name) + '"><br>' +
+    'From:<br><input id="tf" value="' + esc(t.from) + '"><br>' +
+    'To:<br><input id="tt" value="' + esc(t.to) + '"><br>' +
+    'Date:<br><input id="td" type="date" value="' + t.date + '"><br>' +
+    'Departure:<br><input id="tdp" type="time" value="' + t.dep + '"><br>' +
+    'Arrival:<br><input id="tar" type="time" value="' + t.arr + '"><br>' +
+    '<h3>Classes (set seats to 0 if a class is not offered)</h3><div class="wrap"><table><tr><th>Class</th><th>Seats</th><th>Fare per seat (Rs.)</th></tr>';
+  CLASSES.forEach(function(c, k){
+    h += '<tr><td>' + c + '</td><td><input id="s' + k + '" type="number" min="0" style="width:90px" value="' + t.classes[c].seats + '"></td>' +
+         '<td><input id="p' + k + '" type="number" min="0" style="width:100px" value="' + t.classes[c].price + '"></td></tr>';
+  });
+  $('content').innerHTML = h + '</table></div><button onclick="saveTrain(' + id + ')">Save</button><button class="red" onclick="adminTrains()">Back</button>';
+}
+function saveTrain(id){
+  var o = {number:$('tn').value.trim(), name:$('tnm').value.trim(), from:$('tf').value.trim(), to:$('tt').value.trim(),
+           date:$('td').value, dep:$('tdp').value, arr:$('tar').value, classes:{}};
+  if(!o.number || !o.name || !o.from || !o.to || !o.date || !o.dep || !o.arr){ notify('Fill all train details'); return; }
+  var any = false;
+  for(var k = 0; k < CLASSES.length; k++){
+    var c = CLASSES[k], s = +$('s' + k).value, p = +$('p' + k).value;
+    if(id){
+      var mx = Math.max.apply(null, [0].concat(takenSeats(id, c)));
+      if(s < mx){ notify(c + ': seat ' + mx + ' is already booked, so seats cannot be less than ' + mx); return; }
+    }
+    o.classes[c] = {seats:s, price:p}; if(s > 0) any = true;
+  }
+  if(!any){ notify('Offer at least one class with seats'); return; }
+  if(id) Object.assign(getTrain(id), o); else { o.id = nextId(db.trains); db.trains.push(o); }
+  save(); adminTrains(); notify('Train saved');
+}
+function delTrain(id){
+  if(db.bookings.some(function(k){ return k.trainId == id && k.status == 'Confirmed'; })){ notify('Cannot delete: this train has confirmed reservations. Cancel them first.'); return; }
+  askConfirm('Delete this train?', function(){ db.trains = db.trains.filter(function(t){ return t.id != id; }); save(); adminTrains(); });
+}
+
+// ---------- ADMIN: RESERVATIONS + USERS ----------
+function adminBookings(){
+  view = 'adminbookings';
+  $('content').innerHTML = '<h2>All Reservations</h2>' + (db.bookings.length ? bookingTable(db.bookings, true) : '<p>No reservations yet.</p>');
+}
+function adminUsers(){
+  view = 'adminusers';
+  var h = '<h2>Registered Users</h2><div class="wrap"><table><tr><th>Username</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th></th></tr>';
+  db.users.forEach(function(u, k){
+    h += '<tr><td>' + esc(u.u) + '</td><td>' + esc(u.name) + '</td><td>' + esc(u.email) + '</td><td>' + esc(u.phone) + '</td><td>' + u.role + '</td><td>' +
+         (u.role == 'user' ? '<button class="red" onclick="delUser(' + k + ')">Delete</button>' : '') + '</td></tr>';
+  });
+  $('content').innerHTML = h + '</table></div>';
+}
+function delUser(k){
+  var u = db.users[k];
+  if(db.bookings.some(function(b){ return b.user == u.u && b.status == 'Confirmed'; })){ notify('Cannot delete: this user has confirmed reservations.'); return; }
+  askConfirm('Delete user ' + u.u + '?', function(){ db.users.splice(k, 1); save(); adminUsers(); notify('User deleted'); });
+}
+
+// start
+renderNav();
+searchPage();
 </script>
 </body>
 </html>
