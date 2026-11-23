@@ -1,0 +1,68 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Bus Pass System</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body>
+<h2>Bus Pass System</h2>
+<div id=lg class=box><h3>Login / Register</h3>
+Username <input id=u> Password <input id=p type=password>
+<select id=r><option>User<option>Conductor<option>Admin</select>
+<button onclick=login()>Login</button> <button onclick=reg()>Register (User)</button>
+<br><small>Admin: admin / admin123 (conductor logins are created by the admin)</small></div>
+<div id=app hidden><p>Welcome <b id=w></b> <button onclick=logout()>Logout</button></p>
+<div id=A class=box hidden><h3>Create Route</h3><input id=rf placeholder=From><input id=rt placeholder=To><input id=tm type=time><input id=st placeholder="Stops"><input id=km type=number placeholder=Km><button onclick=addR()>Add</button>
+<h3>Create Bus</h3><input id=bn placeholder="Bus No"><select id=br></select><button onclick=addB()>Add</button>
+<h3>Manage Conductor Login</h3><input id=cu placeholder=Username><input id=cp placeholder=Password><button onclick=addC()>Add</button><div id=cl></div>
+<h3>Approve Bus Pass (Student &amp; Route)</h3><div id=ap></div></div>
+<div id=U class=box hidden><h3>eWallet: Rs.<span id=bal></span></h3><input id=am type=number placeholder=Amount><button onclick=addM()>Add Money</button>
+<h3>Buy Bus eTicket / Expected Time</h3><select id=tr onchange=eta()></select><button onclick=buy()>Buy eTicket</button> <span id=et></span>
+<h3>Apply New Bus Pass</h3><select id=ty><option>Student<option>Route</select><input id=nm placeholder=Name><input id=ad placeholder=Address><input id=dob type=date><input id=ml placeholder="Mail id"><input id=og placeholder="School / Organization">
+<select id=pr></select><input id=mo type=number value=1 style="width:50px"> months <label><input type=checkbox id=gv>Govt school (free)</label><button onclick=apply()>Apply</button>
+<h3>My Passes &amp; Tickets</h3><div id=mp></div></div>
+<div id=C class=box hidden><h3>Scan QR / Verify</h3><input id=sid placeholder="Pass ID or Ticket ID"><button onclick=verify()>Verify</button> <b id=vr></b>
+<h3>Update Bus Location</h3><select id=lb></select><input id=lo placeholder="Current location"><button onclick=loc()>Update</button></div>
+<div class=box><h3>Routes &amp; Buses</h3><div id=rb></div><div id=qr></div></div></div>
+<script>
+const K='w24_',$=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem(K+k)||"[]"),S=(k,v)=>localStorage.setItem(K+k,JSON.stringify(v));
+const me=()=>JSON.parse(localStorage.w24_cur||'null'),W=u=>+(localStorage[K+'w_'+u]||0),setW=(u,v)=>localStorage[K+'w_'+u]=v;
+if(!L('r').length){S('r',[{f:'Sulur',t:'Coimbatore',tm:'08:00',st:'Kangeyam Pirivu, Peelamedu',km:20}]);S('b',[{n:'TN-37-1234',r:0,loc:'Sulur'}])}
+function reg(){let us=L('u'),u=$('u').value,p=$('p').value;if(!u||!p||$('r').value!='User'||us.some(x=>x.u==u))return alert('Enter a new username and password (User only)');
+ us.push({u,p});S('u',us);alert('Registered. Please login')}
+function login(){let u=$('u').value,p=$('p').value,r=$('r').value;
+ let ok=r=='Admin'?(u=='admin'&&p=='admin123'):(r=='User'?L('u'):L('c')).some(x=>x.u==u&&x.p==p);
+ if(!ok)return alert('Invalid login');localStorage.w24_cur=JSON.stringify({u,r});init()}
+function logout(){localStorage.removeItem('w24_cur');init()}
+function init(){let m=me();$('lg').hidden=!!m;$('app').hidden=!m;if(m){$('w').innerText=m.u+' ('+m.r+')';show()}}
+function addR(){let r=L('r');r.push({f:$('rf').value,t:$('rt').value,tm:$('tm').value,st:$('st').value,km:+$('km').value});S('r',r);show()}
+function addB(){let b=L('b');b.push({n:$('bn').value,r:+$('br').value,loc:'Depot'});S('b',b);show()}
+function addC(){let c=L('c');c.push({u:$('cu').value,p:$('cp').value});S('c',c);show()}
+function delC(i){let c=L('c');c.splice(i,1);S('c',c);show()}
+function addM(){setW(me().u,W(me().u)+(+$('am').value||0));show()}
+const fare=r=>Math.max(10,r.km*2),rn=r=>r.f+' to '+r.t;
+function eta(){let r=L('r')[$('tr').value]||{};if(!r.tm)return;let m=+r.tm.slice(0,2)*60+ +r.tm.slice(3)+r.km*2;   // 30 km/h average speed
+ $('et').innerText=`Leaves ${r.tm}, expected arrival ${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')} (Fare Rs.${fare(r)})`}
+function buy(){let r=L('r')[$('tr').value],u=me().u;if(W(u)<fare(r))return alert('Not enough balance in eWallet');
+ setW(u,W(u)-fare(r));let t=L('t'),id='TK'+(t.length+1);t.push({id,u,r:rn(r),used:false});S('t',t);show()}
+function apply(){let r=L('r')[$('pr').value],mo=+$('mo').value,u=me().u,ty=$('ty').value;
+ let amt=ty=='Student'?($('gv').checked?0:150*mo):400*mo;      // student Rs.150/month, route Rs.400/month
+ if(!$('nm').value||mo<1||W(u)<amt)return alert('Enter details and keep enough eWallet balance (Rs.'+amt+')');
+ setW(u,W(u)-amt);let p=L('p'),exp=new Date();exp.setMonth(exp.getMonth()+mo);
+ p.push({id:'BP'+(p.length+1),u,ty,nm:$('nm').value,ad:$('ad').value,dob:$('dob').value,ml:$('ml').value,og:$('og').value,r:rn(r),exp:exp.toISOString().slice(0,10),st:'Pending'});S('p',p);show()}
+function renew(i){let mo=+prompt('Renew for how many months?'),p=L('p'),u=me().u,a=(p[i].ty=='Student'?150:400)*mo;
+ if(!mo||W(u)<a)return alert('Invalid months or low balance (Rs.'+a+' needed)');setW(u,W(u)-a);
+ let d=new Date(p[i].exp);d.setMonth(d.getMonth()+mo);p[i].exp=d.toISOString().slice(0,10);S('p',p);show()}
+function approve(i){let p=L('p');p[i].st='Approved';S('p',p);show()}
+function qr(id){$('qr').innerHTML='<h3>QR Code for '+id+'</h3>';new QRCode($('qr'),id)}
+function verify(){let id=$('sid').value.trim(),p=L('p').find(x=>x.id==id),t=L('t').find(x=>x.id==id),v='Invalid ID';
+ if(p)v=p.st!='Approved'?'Pass not approved':(p.exp<new Date().toISOString().slice(0,10)?'Pass expired':'Valid pass - '+p.nm+' ('+p.r+')');
+ if(t){v=t.used?'Ticket already used':'Valid ticket - '+t.r;if(!t.used){t.used=true;S('t',L('t').map(x=>x.id==id?t:x))}}
+ $('vr').innerText=v}
+function loc(){let b=L('b');b[$('lb').value].loc=$('lo').value;S('b',b);show()}
+function show(){let m=me(),R=L('r'),B=L('b'),P=L('p'),ro=R.map((x,i)=>`<option value=${i}>${rn(x)}`).join('');
+ $('A').hidden=m.r!='Admin';$('U').hidden=m.r!='User';$('C').hidden=m.r!='Conductor';
+ [$('br'),$('tr'),$('pr')].forEach(s=>s.innerHTML=ro);$('lb').innerHTML=B.map((x,i)=>`<option value=${i}>${x.n}`).join('');
+ $('rb').innerHTML='<table><tr><th>Route<th>Time<th>Stops<th>Km<th>Bus (location)</tr>'+R.map((x,i)=>`<tr><td>${rn(x)}<td>${x.tm}<td>${x.st}<td>${x.km}<td>${B.filter(b=>b.r==i).map(b=>b.n+' ('+b.loc+')').join(', ')}</tr>`).join('')+'</table>';
+ $('cl').innerHTML=L('c').map((x,i)=>`<p>${x.u} <button onclick="delC(${i})">Delete</button></p>`).join('');
+ $('ap').innerHTML='<table><tr><th>ID<th>Name<th>Type<th>Route<th>Valid till<th>Status</tr>'+P.map((x,i)=>`<tr><td>${x.id}<td>${x.nm}<td>${x.ty}<td>${x.r}<td>${x.exp}<td>${x.st=='Pending'?`<button onclick="approve(${i})">Approve</button>`:`<button onclick="qr('${x.id}')">Generate QR</button>`}</tr>`).join('')+'</table>';
+ $('bal').innerText=W(m.u);eta();
+ $('mp').innerHTML='<table><tr><th>ID<th>Type<th>Route<th>Valid till<th>Status<th></tr>'+P.filter(x=>x.u==m.u).map(x=>`<tr><td>${x.id}<td>${x.ty}<td>${x.r}<td>${x.exp}<td>${x.st}<td><button onclick="renew(${P.indexOf(x)})">Renew</button>${x.st=='Approved'?` <button onclick="qr('${x.id}')">Get QR</button>`:''}</tr>`).join('')+
+  L('t').filter(x=>x.u==m.u).map(x=>`<tr><td>${x.id}<td>eTicket<td>${x.r}<td>-<td>${x.used?'Used':'Unused'}<td><button onclick="qr('${x.id}')">Get QR</button></tr>`).join('')+'</table>'}
+init()
+</script></body></html>

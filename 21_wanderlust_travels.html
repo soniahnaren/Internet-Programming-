@@ -1,0 +1,54 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Wanderlust Travels</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}</style></head><body>
+<h2>Wanderlust Travels</h2>
+<div id=lg class=box><h3>Login / Register</h3>
+Username <input id=u> Password <input id=p type=password>
+<select id=r><option>User<option>Admin</select>
+<button onclick=login()>Login</button> <button onclick=reg()>Register</button>
+<br><small>Admin login: admin / admin123</small></div>
+<div id=app hidden>
+<p>Welcome <b id=w></b> <button onclick=logout()>Logout</button></p>
+<div id=adm class=box hidden><h3>Admin - Post Details</h3>
+<select id=c><option>Tourism<option>Food<option>Hotel<option>Route</select>
+<input id=n placeholder="Name / Place"><input id=d placeholder="Details"><input id=pr type=number placeholder="Price (Rs)">
+<button onclick=add()>Post</button></div>
+<div class=box><h3>Travel Details</h3>
+<select id=f onchange=show()><option>Tourism<option>Food<option>Hotel<option>Route</select>
+<div id=list></div></div>
+<div class=box><h3 id=bt></h3><div id=bk></div></div></div>
+<script>
+const K='w21_',$=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem(K+k)||"[]"),S=(k,v)=>localStorage.setItem(K+k,JSON.stringify(v));
+const me=()=>JSON.parse(localStorage.w21_cur||'null');
+if(!L('i').length)S('i',[
+ {c:'Tourism',n:'Ooty',d:'Hill station, botanical garden and lake',p:0},
+ {c:'Tourism',n:'Munnar',d:'Tea gardens and waterfalls',p:0},
+ {c:'Food',n:'South Indian Meals',d:'Veg meals, Ooty main bazaar',p:120},
+ {c:'Food',n:'Kerala Fish Curry',d:'Seafood restaurant, Munnar',p:250},
+ {c:'Hotel',n:'Hill View Hostel',d:'Double room, breakfast included',p:1800},
+ {c:'Hotel',n:'Tea Valley Resort',d:'Deluxe room with valley view',p:3200},
+ {c:'Route',n:'Coimbatore to Ooty',d:'85 km via Mettupalayam, about 3 hrs',p:150},
+ {c:'Route',n:'Ooty to Munnar',d:'160 km via Valparai, about 6 hrs',p:350}]);
+function reg(){let us=L('u'),u=$('u').value,p=$('p').value;
+ if(!u||!p)return alert('Enter username and password');
+ if($('r').value=='Admin'||u=='admin'||us.some(x=>x.u==u))return alert('Cannot register this username');
+ us.push({u,p});S('u',us);alert('Registered. Please login')}
+function login(){let u=$('u').value,p=$('p').value,r=$('r').value;
+ let ok=r=='Admin'?(u=='admin'&&p=='admin123'):L('u').some(x=>x.u==u&&x.p==p);
+ if(!ok)return alert('Invalid login');
+ localStorage.w21_cur=JSON.stringify({u,r});init()}
+function logout(){localStorage.removeItem('w21_cur');init()}
+function init(){let m=me();$('lg').hidden=!!m;$('app').hidden=!m;
+ if(m){$('w').innerText=m.u+' ('+m.r+')';$('adm').hidden=m.r!='Admin';show()}}
+function add(){if(!$('n').value)return alert('Enter a name');
+ let i=L('i');i.push({c:$('c').value,n:$('n').value,d:$('d').value,p:+$('pr').value});
+ S('i',i);$('f').value=$('c').value;show()}
+function del(x){let i=L('i');i.splice(x,1);S('i',i);show()}
+function book(x){let n=+prompt('Number of nights?');if(!n)return;
+ let h=L('i')[x],b=L('b');b.push({u:me().u,h:h.n,n,t:n*h.p,d:new Date().toLocaleDateString()});S('b',b);show()}
+function show(){let m=me(),a=m.r=='Admin',f=$('f').value;
+ $('list').innerHTML='<table><tr><th>Name<th>Details<th>Price (Rs)<th></tr>'+L('i').map((x,i)=>x.c!=f?'':
+  `<tr><td>${x.n}<td>${x.d}<td>${x.p||'-'}<td>${a?`<button onclick="del(${i})">Delete</button>`:f=='Hotel'?`<button onclick="book(${i})">Book</button>`:''}</tr>`).join('')+'</table>';
+ $('bt').innerText=a?'All Booking Details':'My Booked Accommodation';
+ $('bk').innerHTML='<table><tr><th>User<th>Hotel<th>Nights<th>Total (Rs)<th>Date</tr>'+
+  L('b').filter(x=>a||x.u==m.u).map(x=>`<tr><td>${x.u}<td>${x.h}<td>${x.n}<td>${x.t}<td>${x.d}</tr>`).join('')+'</table>'}
+init()
+</script></body></html>

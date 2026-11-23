@@ -1,0 +1,48 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>IJSSE Journal</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}</style></head><body>
+<h2>International Journal of Scientific and Social Excellence (IJSSE)</h2>
+<div><button onclick=go('home')>Home</button><button onclick=go('about')>About Journal</button><button onclick=go('ethics')>Publication Ethics</button><button onclick=go('Editor')>Editorial Board</button><button onclick=go('Reviewer')>Reviewers</button><button onclick=go('Author')>Author</button><button onclick=go('arts')>Articles</button><button onclick=go('call')>Call for Paper</button><button onclick=go('contact')>Contact Us</button></div>
+<div id=home class=s><p>Welcome to IJSSE, a Scopus-indexed peer reviewed journal. Print ISSN 2395-1443 | Online ISSN 2395-1451.</p><p>Authors can submit manuscripts, reviewers can evaluate them and editors manage the whole publication process.</p></div>
+<div id=about class=s hidden><h3>About Journal</h3><p>IJSSE publishes original research in science and social studies. Its mission is to share quality research openly and to keep the review process fast and transparent.</p></div>
+<div id=ethics class=s hidden><h3>Publication Ethics</h3><p>Papers must be original, with no plagiarism. Authors must cite sources and declare conflicts of interest. Reviewers must keep manuscripts confidential and editors must decide fairly.</p></div>
+<div id=Editor class=s hidden><h3>Editorial Board</h3><p><b>Editorial committee:</b> Dr. A. Kumar (Chief Editor), Dr. S. Devi, Dr. R. Menon</p>
+<p><b>Editor responsibility:</b> check submissions, assign reviewers, take the final decision and publish accepted papers.</p><div id=aEditor></div><div id=dEditor></div></div>
+<div id=Reviewer class=s hidden><h3>Reviewers</h3><div id=aReviewer></div><div id=dReviewer></div><h4>List of reviewers for each article</h4><div id=rl></div></div>
+<div id=Author class=s hidden><h3>Author</h3><p><b>Instructions:</b> use the article template, keep the abstract under 250 words and attach the copyright form.<br>
+<b>Publication charge:</b> Rs. 2000 per paper (sample). <b>Templates:</b> Article Template.docx, Copyright Form.docx. <b>Guidelines:</b> double-blind review, English only.</p><div id=aAuthor></div><div id=dAuthor></div></div>
+<div id=arts class=s hidden><h3>Articles</h3><select id=af onchange=arts()><option>Current issue<option>Archive<option>Most viewed articles<option>Most cited articles<option>About to print articles</select><div id=at></div></div>
+<div id=call class=s hidden><h3>Call for Paper</h3><p>Submit your manuscript through the <a href=# onclick="go('Author');return false">Author</a> menu (login required).</p>
+<p><b>Indexed in:</b> Scopus, Google Scholar, Crossref</p>
+<div class=box><b>Subscribe Newsletter</b> <input id=em placeholder=Email><button onclick=sub()>Subscribe</button></div>
+<div class=box><b>Feedback</b> <input id=fb placeholder="Your feedback"><button onclick=feed()>Send</button><div id=fl></div></div></div>
+<div id=contact class=s hidden><h3>Contact Us</h3><p>The Editor, IJSSE, Coimbatore, Tamil Nadu, India<br>Email: editor@ijsse.example</p></div>
+<script>
+const $=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem('w30_'+k)||"[]"),S=(k,v)=>localStorage.setItem('w30_'+k,JSON.stringify(v));
+const cur=r=>JSON.parse(localStorage['w30_cur'+r]||'null');
+const arts0=[{t:'Water Quality in Urban Lakes',a:'R. Nisha',i:'Current',v:540,c:12},{t:'Social Media and Student Learning',a:'K. Arjun',i:'Current',v:830,c:25},{t:'Solar Energy for Villages',a:'M. Latha',i:'Archive',v:1200,c:48},{t:'Climate and Crop Yield',a:'S. Raj',i:'Archive',v:960,c:61}];
+function go(id){document.querySelectorAll('.s').forEach(x=>x.hidden=x.id!=id);if(['Editor','Reviewer','Author'].includes(id))dash(id)}
+function reg(r){let u=L('u'),n=$('u'+r).value,p=$('p'+r).value;if(!n||!p||u.some(x=>x.u==n&&x.r==r))return alert('Enter a new username and password');u.push({u:n,p,r});S('u',u);alert(r+' registered. Please login')}
+function login(r){let n=$('u'+r).value,p=$('p'+r).value;if(!L('u').some(x=>x.u==n&&x.p==p&&x.r==r))return alert('Invalid login');localStorage['w30_cur'+r]=JSON.stringify(n);dash(r)}
+function logout(r){localStorage.removeItem('w30_cur'+r);dash(r)}
+function dash(r){let me=cur(r),m=L('m');$('a'+r).hidden=!!me;$('d'+r).hidden=!me;
+ $('a'+r).innerHTML=`<div class=box><b>${r} Registration / Login</b><br><input id=u${r} placeholder=Username><input id=p${r} type=password placeholder=Password><button onclick="login('${r}')">Login</button><button onclick="reg('${r}')">Register</button></div>`;
+ if(!me)return;let h=`<p>Logged in as <b>${me}</b> <button onclick="logout('${r}')">Logout</button></p>`;
+ if(r=='Author')h+=`<div class=box><b>Submit Manuscript</b><br><input id=mt placeholder="Paper title"><br><textarea id=ma rows=3 cols=50 placeholder=Abstract></textarea><br><button onclick=submit()>Submit</button></div>
+  <b>List of papers under author</b><table><tr><th>ID<th>Title<th>Status<th>Reviewer</tr>${m.filter(x=>x.au==me).map(x=>`<tr><td>${x.id}<td>${x.t}<td>${x.st}<td>${x.rv||'-'}</tr>`).join('')}</table>`;
+ if(r=='Editor')h+='<table><tr><th>ID<th>Title<th>Author<th>Status<th>Action</tr>'+m.map((x,i)=>`<tr><td>${x.id}<td>${x.t}<td>${x.au}<td>${x.st}<td>${x.st=='Submitted'?`<select id=rs${i}>${L('u').filter(y=>y.r=='Reviewer').map(y=>`<option>${y.u}`).join('')}</select><button onclick="assign(${i})">Assign</button>`:x.st=='Accepted'?`<button onclick="pub(${i})">Publish</button>`:'-'}</tr>`).join('')+'</table>';
+ if(r=='Reviewer')h+='<table><tr><th>ID<th>Title<th>Abstract<th>Status<th>Decision</tr>'+m.map((x,i)=>x.rv==me?`<tr><td>${x.id}<td>${x.t}<td>${x.ab}<td>${x.st}<td>${x.st=='Under Review'?`<button onclick="dec(${i},'Accepted')">Accept</button><button onclick="dec(${i},'Rejected')">Reject</button>`:'-'}</tr>`:'').join('')+'</table>';
+ $('d'+r).innerHTML=h;
+ $('rl').innerHTML='<table><tr><th>Article<th>Reviewer</tr>'+m.map(x=>`<tr><td>${x.t}<td>${x.rv||'Not assigned'}</tr>`).join('')+'</table>'}
+function submit(){if(!$('mt').value)return alert('Enter title');let m=L('m');m.push({id:'MS'+(m.length+1),t:$('mt').value,ab:$('ma').value,au:cur('Author'),st:'Submitted',rv:''});S('m',m);dash('Author')}
+function assign(i){let m=L('m');m[i].rv=$('rs'+i).value;if(!m[i].rv)return alert('No reviewer registered yet');m[i].st='Under Review';S('m',m);dash('Editor')}
+function dec(i,d){let m=L('m');m[i].st=d;S('m',m);dash('Reviewer')}
+function pub(i){let m=L('m');m[i].st='About to print';S('m',m);dash('Editor')}
+function arts(){let f=$('af').value,a=arts0.slice();
+ if(f=='Current issue')a=a.filter(x=>x.i=='Current');if(f=='Archive')a=a.filter(x=>x.i=='Archive');
+ if(f.startsWith('Most viewed'))a.sort((x,y)=>y.v-x.v);if(f.startsWith('Most cited'))a.sort((x,y)=>y.c-x.c);
+ if(f.startsWith('About'))a=L('m').filter(x=>x.st=='About to print').map(x=>({t:x.t,a:x.au,v:0,c:0}));
+ $('at').innerHTML='<table><tr><th>Title<th>Author<th>Views<th>Citations</tr>'+a.map(x=>`<tr><td>${x.t}<td>${x.a}<td>${x.v}<td>${x.c}</tr>`).join('')+'</table>'}
+function sub(){if(!$('em').value.includes('@'))return alert('Enter a valid email');let s=L('s');s.push($('em').value);S('s',s);alert('Subscribed to newsletter');$('em').value=''}
+function feed(){if(!$('fb').value)return;let f=L('f');f.push($('fb').value);S('f',f);$('fb').value='';fl()}
+function fl(){$('fl').innerHTML=L('f').map(x=>`<p>- ${x}</p>`).join('')}
+arts();fl()
+</script></body></html>

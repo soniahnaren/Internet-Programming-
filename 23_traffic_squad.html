@@ -1,0 +1,60 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Traffic Squad</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}</style></head><body>
+<h2>Traffic Squad - Penalty Collection &amp; Management</h2>
+<div id=lg class=box><h3>Login / Register</h3>
+Username <input id=u> Password <input id=p type=password>
+<select id=r><option>User<option>Police<option>Admin</select>
+Vehicle No (user registration) <input id=vno><br>
+<button onclick=login()>Login</button> <button onclick=reg()>Register (User)</button>
+<br><small>Admin: admin / admin123 &nbsp; Police: police / police123</small></div>
+<div id=app hidden>
+<p>Welcome <b id=w></b> <button onclick=logout()>Logout</button></p>
+<div id=U class=box hidden><h3>View Challan</h3><div id=ch></div><h3>View Case Filed</h3><div id=cf></div></div>
+<div id=P hidden>
+<div class=box><h3>Rules</h3><div id=ru></div></div>
+<div class=box><h3>Create Case</h3>Vehicle No <input id=vn> Owner <input id=ow> Place <input id=pl>
+Rule <select id=rl></select> Proof photo <input type=file id=ph accept="image/*"> <button onclick=mk()>Create Case</button></div>
+<div class=box><h3>Manage - Live Traffic Report</h3><input id=tu placeholder="New traffic update"><button onclick=up()>Post Update</button>
+<div id=tl></div><a target=_blank href="https://www.google.com/maps/@11.0168,76.9558,13z/data=!5m1!1e1">Open Google Map Traffic</a>
+<h3>Cases Created</h3><div id=pc></div></div></div>
+<div id=A class=box hidden><h3>Manage Police Login</h3>
+<input id=pu placeholder="Police username"><input id=pp placeholder="Password"><button onclick=addP()>Add Police</button><div id=pl2></div>
+<h3>Daily Report</h3><div id=dr></div></div></div>
+<script>
+const K='w23_',$=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem(K+k)||"[]"),S=(k,v)=>localStorage.setItem(K+k,JSON.stringify(v));
+const me=()=>JSON.parse(localStorage.w23_cur||'null'),today=()=>new Date().toISOString().slice(0,10);
+const rules=[{n:'No Helmet',f:500},{n:'Signal Jump',f:1000},{n:'Over Speeding',f:1500},{n:'Wrong Parking',f:300},{n:'No Licence',f:5000}];
+if(!L('p').length)S('p',[{u:'police',p:'police123'}]);
+function reg(){let us=L('u'),u=$('u').value,p=$('p').value,v=$('vno').value.toUpperCase();
+ if(!u||!p||!v||$('r').value!='User')return alert('Enter username, password and vehicle no (User only)');
+ if(us.some(x=>x.u==u))return alert('Username already exists');
+ us.push({u,p,v});S('u',us);alert('Registered. Please login')}
+function login(){let u=$('u').value,p=$('p').value,r=$('r').value;
+ let ok=r=='Admin'?(u=='admin'&&p=='admin123'):(r=='Police'?L('p'):L('u')).some(x=>x.u==u&&x.p==p);
+ if(!ok)return alert('Invalid login');
+ localStorage.w23_cur=JSON.stringify({u,r});init()}
+function logout(){localStorage.removeItem('w23_cur');init()}
+function init(){let m=me();$('lg').hidden=!!m;$('app').hidden=!m;
+ if(m){$('w').innerText=m.u+' ('+m.r+')';
+  $('ru').innerHTML='<table><tr><th>Rule violated<th>Fine (Rs)</tr>'+rules.map(x=>`<tr><td>${x.n}<td>${x.f}</tr>`).join('')+'</table>';
+  $('rl').innerHTML=rules.map(x=>`<option>${x.n}`).join('');show()}}
+function mk(){let f=$('ph').files[0];if(!$('vn').value||!f)return alert('Enter vehicle no and upload proof photo');
+ let fr=new FileReader();fr.onload=()=>{let im=new Image();im.onload=()=>{   // shrink photo so it fits in localStorage
+  let c=document.createElement('canvas');c.width=120;c.height=120*im.height/im.width;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  let r=rules[$('rl').selectedIndex],a=L('c');
+  a.push({id:a.length+1,vn:$('vn').value.toUpperCase(),ow:$('ow').value,pl:$('pl').value,rule:r.n,fine:r.f,img:c.toDataURL('image/jpeg',.6),by:me().u,date:today()});
+  S('c',a);show()};im.src=fr.result};fr.readAsDataURL(f)}
+function up(){if(!$('tu').value)return;let t=L('t');t.unshift(new Date().toLocaleTimeString()+' - '+$('tu').value);S('t',t);$('tu').value='';show()}
+function addP(){let p=L('p');if(!$('pu').value||!$('pp').value)return alert('Enter username and password');p.push({u:$('pu').value,p:$('pp').value});S('p',p);show()}
+function delP(i){let p=L('p');p.splice(i,1);S('p',p);show()}
+function show(){let m=me(),c=L('c');
+ $('U').hidden=m.r!='User';$('P').hidden=m.r!='Police';$('A').hidden=m.r!='Admin';
+ let v=(L('u').find(x=>x.u==m.u)||{}).v,mine=c.filter(x=>x.vn==v);
+ $('ch').innerHTML='<table><tr><th>Receipt No<th>Vehicle<th>Rule violated<th>Fine (Rs)</tr>'+mine.map(x=>`<tr><td>CH-${x.id}<td>${x.vn}<td>${x.rule}<td>${x.fine}</tr>`).join('')+'</table>';
+ $('cf').innerHTML='<table><tr><th>Date<th>Place<th>Owner<th>Proof<th>Filed by</tr>'+mine.map(x=>`<tr><td>${x.date}<td>${x.pl}<td>${x.ow}<td><img src="${x.img}"><td>${x.by}</tr>`).join('')+'</table>';
+ $('tl').innerHTML=L('t').slice(0,5).map(x=>`<p>${x}</p>`).join('')||'<p>No updates yet</p>';
+ $('pc').innerHTML='<table><tr><th>Case<th>Vehicle<th>Rule<th>Fine<th>Date</tr>'+c.map(x=>`<tr><td>${x.id}<td>${x.vn}<td>${x.rule}<td>${x.fine}<td>${x.date}</tr>`).join('')+'</table>';
+ $('pl2').innerHTML='<table>'+L('p').map((x,i)=>`<tr><td>${x.u}<td><button onclick="delP(${i})">Delete</button></tr>`).join('')+'</table>';
+ let d=c.filter(x=>x.date==today());
+ $('dr').innerHTML=`Cases today: <b>${d.length}</b> &nbsp; Total fine: <b>Rs.${d.reduce((s,x)=>s+x.fine,0)}</b>`}
+init()
+</script></body></html>

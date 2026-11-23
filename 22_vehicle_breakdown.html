@@ -1,0 +1,51 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Vehicle Breakdown Assistance</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}</style></head><body>
+<h2>On Road Vehicle Breakdown Assistance</h2>
+<div id=lg class=box><h3>Login / Register</h3>
+Username <input id=u> Password <input id=p type=password>
+<select id=r onchange=fld()><option>User<option>Mechanic<option>Admin</select><br>
+Name <input id=nm> Phone <input id=ph> <span id=li hidden>Licence No <input id=lic></span><br>
+<button onclick=login()>Login</button> <button onclick=reg()>Register</button> <small>Admin: admin / admin123</small></div>
+<div id=app hidden>
+<p>Welcome <b id=w></b> <button onclick=logout()>Logout</button></p>
+<div id=A class=box hidden><h3>Admin - Provide Approval</h3><div id=al></div></div>
+<div id=M class=box hidden><h3>Mechanic - Post / Manage Business</h3>
+<input id=sh placeholder="Shop name"><input id=lc placeholder="Location"><input id=sv placeholder="Services (tyre, engine...)">
+<button onclick=post()>Post / Update</button> <button onclick=delB()>Delete Business</button>
+<h3>Feedback Received</h3><div id=mf></div></div>
+<div id=U class=box hidden><h3>Search Mechanic</h3>Location <input id=sl> <button onclick=show()>Search</button><div id=ml></div></div>
+<div class=box><h3>My Profile</h3><div id=pf></div></div></div>
+<script>
+const K='w22_',$=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem(K+k)||"[]"),S=(k,v)=>localStorage.setItem(K+k,JSON.stringify(v));
+const me=()=>JSON.parse(localStorage.w22_cur||'null');
+function fld(){$('li').hidden=$('r').value!='Mechanic'}
+function reg(){let us=L('u'),u=$('u').value,p=$('p').value,r=$('r').value;
+ if(!u||!p||r=='Admin')return alert('Enter username and password (Admin cannot register)');
+ if(r=='Mechanic'&&!$('lic').value)return alert('Mechanic needs a licence number');
+ if(us.some(x=>x.u==u))return alert('Username already exists');
+ us.push({u,p,r,nm:$('nm').value,ph:$('ph').value,lic:$('lic').value,ok:r=='User',sh:'',lc:'',sv:''});
+ S('u',us);alert(r=='Mechanic'?'Registered. Wait for admin approval':'Registered. Please login')}
+function login(){let u=$('u').value,p=$('p').value,r=$('r').value;
+ let ok=r=='Admin'?(u=='admin'&&p=='admin123'):L('u').some(x=>x.u==u&&x.p==p&&x.r==r);
+ if(!ok)return alert('Invalid login');
+ localStorage.w22_cur=JSON.stringify({u,r});init()}
+function logout(){localStorage.removeItem('w22_cur');init()}
+function init(){let m=me();$('lg').hidden=!!m;$('app').hidden=!m;
+ if(m){$('w').innerText=m.u+' ('+m.r+')';
+  let x=L('u').find(y=>y.u==m.u);if(x&&m.r=='Mechanic'){$('sh').value=x.sh;$('lc').value=x.lc;$('sv').value=x.sv}
+  show()}}
+function upd(fn){let us=L('u');fn(us.find(x=>x.u==me().u));S('u',us);show()}
+function post(){upd(x=>{x.sh=$('sh').value;x.lc=$('lc').value;x.sv=$('sv').value})}
+function delB(){$('sh').value=$('lc').value=$('sv').value='';post()}
+function approve(u){let us=L('u');us.find(x=>x.u==u).ok=true;S('u',us);show()}
+function fb(m){let t=prompt('Your feedback');if(!t)return;let f=L('f');f.push({m,by:me().u,t});S('f',f);show()}
+function show(){let m=me(),us=L('u'),x=us.find(y=>y.u==m.u)||{nm:'Administrator'};
+ $('A').hidden=m.r!='Admin';$('M').hidden=m.r!='Mechanic';$('U').hidden=m.r!='User';
+ $('al').innerHTML='<table><tr><th>Mechanic<th>Phone<th>Licence<th>Status</tr>'+us.filter(y=>y.r=='Mechanic').map(y=>
+  `<tr><td>${y.nm||y.u}<td>${y.ph}<td>${y.lic}<td>${y.ok?'Approved':`<button onclick="approve('${y.u}')">Approve</button>`}</tr>`).join('')+'</table>';
+ $('mf').innerHTML=L('f').filter(f=>f.m==m.u).map(f=>`<p><b>${f.by}:</b> ${f.t}</p>`).join('')||'No feedback yet';
+ let loc=($('sl').value||'').toLowerCase();   // only approved (licensed) mechanics are listed
+ $('ml').innerHTML='<table><tr><th>Shop<th>Location<th>Services<th>Phone<th>Map<th></tr>'+us.filter(y=>y.r=='Mechanic'&&y.ok&&y.sh&&y.lc.toLowerCase().includes(loc)).map(y=>
+  `<tr><td>${y.sh}<td>${y.lc}<td>${y.sv}<td>${y.ph}<td><a target=_blank href="https://www.google.com/maps/search/${encodeURIComponent(y.sh+' '+y.lc)}">View location</a><td><button onclick="fb('${y.u}')">Feedback</button></tr>`).join('')+'</table>';
+ $('pf').innerHTML=`Name: ${x.nm||''}<br>Phone: ${x.ph||''}<br>Role: ${m.r}`+(m.r=='Mechanic'?`<br>Licence: ${x.lic}<br>Status: ${x.ok?'Approved':'Waiting for approval'}`:'')}
+init()
+</script></body></html>

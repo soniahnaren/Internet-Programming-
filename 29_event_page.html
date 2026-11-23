@@ -1,0 +1,39 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>TechConnect 2027</title><style>
+body{font-family:Arial;margin:0;max-width:900px;margin:auto}
+header{background:#0d47a1;color:#fff;text-align:center;padding:20px}
+.sp{display:inline-block;width:170px;margin:8px;background:#1565c0;padding:10px;border-radius:6px;vertical-align:top}
+.pic{font-size:46px}.sp a{color:#ffeb3b}
+.info{background:#e3f2fd;color:#0d47a1;text-align:center;padding:15px}
+.about{background:#fff8e1;color:#4e342e;font-family:Georgia,serif;padding:20px}
+.sched{background:#f1f8e9;color:#1b5e20;padding:20px}
+.reg{background:#263238;color:#fff;text-align:center;padding:20px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #66bb6a;padding:6px}
+input,select,button{padding:7px;margin:3px}button{background:#ff6f00;color:#fff;border:0;font-size:16px;cursor:pointer}
+footer{text-align:center;padding:10px;background:#eee}
+</style></head><body>
+<header><h1>TechConnect 2027</h1><p>A one-day summit on Web Development and Artificial Intelligence</p>
+<div class=sp><div class=pic>&#128104;&#8205;&#128188;</div><b>Dr. Arun Kumar</b><br>AI Researcher<br><a href="https://www.linkedin.com" target=_blank>Profile</a></div>
+<div class=sp><div class=pic>&#128105;&#8205;&#128187;</div><b>Priya Nair</b><br>Full Stack Engineer<br><a href="https://www.linkedin.com" target=_blank>Profile</a></div>
+<div class=sp><div class=pic>&#128104;&#8205;&#127979;</div><b>Prof. Ramesh Iyer</b><br>Cyber Security Expert<br><a href="https://www.linkedin.com" target=_blank>Profile</a></div></header>
+<div class=info><h3>Venue: Main Auditorium, Sri Krishna Campus, Coimbatore &nbsp;|&nbsp; Date: 15 January 2027, 9:00 AM - 5:00 PM</h3></div>
+<div class=about><h2>Purpose of the Event</h2>
+<p>TechConnect brings students and industry experts together to share practical knowledge about modern web technologies and AI, and to help young developers build careers in technology.</p>
+<p><b>Target audience:</b> engineering and science students, fresh graduates, teachers and working professionals who are interested in technology.</p></div>
+<div class=sched><h2>Event Schedule</h2><table><tr><th>Time<th>Session<th>Speaker</tr>
+<tr><td>9:00 AM<td>Registration and Welcome<td>Organizing Team</tr>
+<tr><td>10:00 AM<td>Introduction to Artificial Intelligence<td>Dr. Arun Kumar</tr>
+<tr><td>12:00 PM<td>Lunch Break<td>-</tr>
+<tr><td>1:30 PM<td>Building Modern Websites<td>Priya Nair</tr>
+<tr><td>3:30 PM<td>Staying Safe Online<td>Prof. Ramesh Iyer</tr></table></div>
+<div class=reg><h2>Join Us</h2><button onclick="document.getElementById('f').hidden=false">Register Now</button>
+<div id=f hidden><input id=n placeholder="Full name"><input id=e placeholder="Email"><input id=p placeholder="Phone"><br>
+<select id=c><option>Student<option>Teacher<option>Professional</select><button onclick=reg()>Submit</button></div>
+<p id=m></p></div>
+<footer>&copy; 2027 TechConnect | Contact: info@techconnect.example</footer>
+<script>
+function reg(){let g=id=>document.getElementById(id).value;
+ if(!g('n')||!g('e').includes('@')||!g('p'))return alert('Please enter name, a valid email and phone');
+ let r=JSON.parse(localStorage.w29_reg||'[]');r.push({n:g('n'),e:g('e'),p:g('p'),c:g('c')});localStorage.w29_reg=JSON.stringify(r);
+ document.getElementById('m').innerText='Thank you '+g('n')+'! You are registered. Total registrations: '+r.length;
+ document.getElementById('f').hidden=true}
+</script></body></html>

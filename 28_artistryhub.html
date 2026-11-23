@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>ArtistryHub - Emily Harris</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}
+.banner{background:linear-gradient(90deg,#6a1b9a,#ff7043);color:#fff;padding:40px 20px;text-align:center}.tile{display:inline-block;width:140px;height:100px;margin:5px;color:#fff;padding:6px;box-sizing:border-box;cursor:pointer;vertical-align:top}</style></head><body>
+<h2>ArtistryHub - Emily Harris</h2>
+<div>
+<button onclick=go('home')>Home</button><button onclick=go('about')>About the Artist</button><button onclick=go('port')>Portfolio</button><button onclick=go('works')>Bibliography</button><button onclick=go('media')>Media Gallery</button><button onclick=go('news')>News</button><button onclick=go('contact')>Contact &amp; Subscribe</button></div>
+<div id=home class=s><div class=banner><h1>Colours of a Quiet Mind</h1><p>The paintings, books and journey of artist Emily Harris</p></div>
+<p>Welcome to ArtistryHub, a digital tribute to Emily Harris. Browse her artworks, read her story and follow her upcoming exhibitions.</p><div id=feat></div></div>
+<div id=about class=s hidden><h3>About the Artist</h3><div class=tile style="background:#6a1b9a;width:120px;height:140px">Portrait of Emily Harris</div>
+<p>Emily Harris was born in 1978 and trained in fine arts. Influenced by Impressionism and Indian folk art, she paints landscapes and portraits in bold colours.</p>
+<p><b>Milestones:</b> 2002 first solo exhibition, 2010 National Art Award, 2018 retrospective in Chennai, 2024 book "Colours of a Quiet Mind".</p></div>
+<div id=port class=s hidden><h3>Portfolio (click an artwork)</h3><div id=pl></div><div id=det class=box></div></div>
+<div id=works class=s hidden><h3>Bibliography / Works</h3><div id=wt></div></div>
+<div id=media class=s hidden><h3>Media Gallery</h3>
+<p><a target=_blank href="https://www.youtube.com">Video: Live painting at the 2023 art fair</a></p>
+<p><a target=_blank href="https://www.youtube.com">Video: Interview - My Artistic Journey</a></p>
+<p>Media coverage: "Emily Harris wins National Art Award" (2010), "A retrospective of colour" (2018)</p></div>
+<div id=news class=s hidden><h3>News and Updates</h3><div id=nl></div></div>
+<div id=contact class=s hidden><div class=box><h3>Newsletter</h3><input id=em placeholder="Your email"><button onclick=sub()>Subscribe</button> <span id=sc></span></div>
+<div class=box><h3>Contact / Booking Enquiry</h3><input id=cn placeholder=Name><br><textarea id=cm rows=3 cols=40 placeholder=Message></textarea><br><button onclick=msg()>Send</button></div>
+<p>Follow Emily: <a target=_blank href="https://www.instagram.com">Instagram</a> | <a target=_blank href="https://www.facebook.com">Facebook</a> | <a target=_blank href="https://twitter.com">Twitter</a></p></div>
+<script>
+const $=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem('w28_'+k)||"[]"),S=(k,v)=>localStorage.setItem('w28_'+k,JSON.stringify(v));
+const art=[{t:'Morning Fields',c:'#2e7d32',y:2015,d:'Oil on canvas, 90x60 cm. Sunrise over farmland.',p:4500},
+ {t:'Blue Harbour',c:'#1565c0',y:2017,d:'Acrylic, 80x50 cm. Boats at dusk.',p:3800},
+ {t:'The Red Door',c:'#c62828',y:2019,d:'Oil on canvas, 70x70 cm. A village doorway.',p:5200},
+ {t:'Golden Hour',c:'#f9a825',y:2021,d:'Watercolour, 60x40 cm. Light on the hills.',p:3000},
+ {t:'Silent Monsoon',c:'#546e7a',y:2023,d:'Mixed media, 100x70 cm. Rain over the city.',p:6000}];
+const works=[['Colours of a Quiet Mind','Book','2024-03-10','ISBN 978-1-23456-789-0'],['Brush and Light','Book','2019-06-01','ISBN 978-1-23456-111-4'],['Harbour Sketches','Article','2017-09-15','-'],['The Folk Art Diary','Article','2012-01-20','-']];
+const news=['12 Jan 2027 - Solo exhibition "Silent Monsoon" opens at the Chennai Art Gallery','05 Mar 2027 - Painting workshop for students','20 Apr 2027 - Book signing of "Colours of a Quiet Mind"'];
+function go(id){document.querySelectorAll('.s').forEach(x=>x.hidden=x.id!=id)}
+const tile=(a,i)=>`<div class=tile style="background:${a.c}" onclick="go('port');view(${i})">${a.t}<br>(${a.y})</div>`;
+function view(i){let a=art[i];$('det').innerHTML=`<h3>${a.t} (${a.y})</h3><p>${a.d}</p><p>Print price: Rs.${a.p} <button onclick="order(${i})">Order Print</button></p>`}
+function order(i){let o=L('o');o.push(art[i].t);S('o',o);alert('Print ordered: '+art[i].t)}
+function sub(){let s=L('s');if(!$('em').value.includes('@'))return alert('Enter a valid email');s.push($('em').value);S('s',s);$('sc').innerText='Subscribed! Total subscribers: '+s.length;$('em').value=''}
+function msg(){if(!$('cn').value||!$('cm').value)return alert('Fill name and message');let m=L('m');m.push({n:$('cn').value,m:$('cm').value});S('m',m);alert('Message sent. Thank you!');$('cn').value=$('cm').value=''}
+$('feat').innerHTML=art.slice(0,3).map((a,i)=>tile(a,i)).join('');
+$('pl').innerHTML=art.map(tile).join('');
+$('wt').innerHTML='<table><tr><th>Title<th>Type<th>Release date<th>ISBN</tr>'+works.map(w=>'<tr><td>'+w.join('<td>')+'</tr>').join('')+'</table>';
+$('nl').innerHTML=news.map(n=>`<p>${n}</p>`).join('')
+</script></body></html>
