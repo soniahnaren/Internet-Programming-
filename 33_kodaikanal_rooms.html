@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>KodaikanalEats Room Booking</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}</style></head><body>
+<h2>KodaikanalEats - Suites &amp; Room Booking</h2>
+<div><button onclick=go('bk')>Rooms &amp; Booking</button><button onclick=go('ad')>Admin</button></div>
+<div id=bk class=s><div class=box>Name <input id=cn> Phone <input id=cp><br>Check-in <input id=ai type=date onchange=show()> Check-out <input id=ao type=date onchange=show()> <span id=sn></span></div>
+<h3>Suites, Cost and Availability</h3><div id=rt></div><p id=bm></p></div>
+<div id=ad class=s hidden><div id=lg class=box>Username <input id=u> Password <input id=p type=password> <button onclick=login()>Login</button> <button onclick=reg()>Register</button> <small>admin / admin123</small></div>
+<div id=pan hidden><button onclick=logout()>Logout</button>
+<div class=box><h4>Suite Detail and Cost</h4><div id=st></div></div>
+<div class=box><h4>Room Boys</h4><input id=rb placeholder="Room boy name"><button onclick=addB()>Add</button><div id=bt></div></div>
+<div class=box><h4>Customer Details</h4><div id=cu></div></div></div></div>
+<script>
+const K='w33_',$=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem(K+k)||"[]"),S=(k,v)=>localStorage.setItem(K+k,JSON.stringify(v));
+const tb=(h,r)=>'<table><tr><th>'+h.join('<th>')+'</tr>'+r.map(x=>'<tr><td>'+x.join('<td>')+'</tr>').join('')+'</table>';
+if(!L('a').length){S('a',[{u:'admin',p:'admin123'}]);S('r',[{t:'Single room',c:1500,s:2200,n:5},{t:'Double room',c:2500,s:3500,n:4},{t:'Deluxe room',c:4000,s:5500,n:3}]);S('w',[{n:'Murugan',free:true},{n:'Selvam',free:true}])}
+const seas=d=>[4,5,6,12].includes(+d.slice(5,7));          // Apr, May, Jun, Dec = season
+const avail=(t,n)=>{let i=$('ai').value,o=$('ao').value;return n-L('b').filter(b=>b.t==t&&b.i<o&&b.o>i).length};
+function go(id){document.querySelectorAll('.s').forEach(x=>x.hidden=x.id!=id);show()}
+function book(k){let r=L('r')[k],i=$('ai').value,o=$('ao').value;
+ if(!$('cn').value||!$('cp').value||!i||!o||o<=i)return alert('Enter name, phone and valid dates');
+ if(avail(r.t,r.n)<1)return alert('No rooms available for these dates');
+ let n=(new Date(o)-new Date(i))/864e5,sz=seas(i),tot=n*(sz?r.s:r.c),w=L('w'),boy=w.find(x=>x.free);
+ if(boy)boy.free=false;S('w',w);
+ let b=L('b');b.push({c:$('cn').value,ph:$('cp').value,t:r.t,i,o,n,sz,tot,boy:boy?boy.n:'Not assigned'});S('b',b);
+ $('bm').innerHTML=`<b>Booked ${r.t}: ${n} night(s), ${sz?'seasonal':'non-seasonal'} rate, total Rs.${tot}. Room boy: ${b[b.length-1].boy}</b>`;show()}
+function reg(){let a=L('a');if(!$('u').value||!$('p').value||a.some(x=>x.u==$('u').value))return alert('Enter a new username and password');a.push({u:$('u').value,p:$('p').value});S('a',a);alert('Admin registered')}
+function login(){if(!L('a').some(x=>x.u==$('u').value&&x.p==$('p').value))return alert('Invalid login');localStorage.w33_in=1;show()}
+function logout(){localStorage.removeItem('w33_in');show()}
+function cost(k){let r=L('r');r[k].c=+prompt('Normal cost per night',r[k].c)||r[k].c;r[k].s=+prompt('Seasonal cost per night',r[k].s)||r[k].s;S('r',r);show()}
+function addB(){let w=L('w');w.push({n:$('rb').value,free:true});S('w',w);show()}
+function tog(k){let w=L('w');w[k].free=!w[k].free;S('w',w);show()}
+function show(){let on=localStorage.w33_in;$('lg').hidden=!!on;$('pan').hidden=!on;
+ let i=$('ai').value,ok=i&&$('ao').value;$('sn').innerText=i?(seas(i)?'Seasonal rates apply':'Non-seasonal rates apply'):'';
+ $('rt').innerHTML=tb(['Suite','Normal (Rs/night)','Seasonal (Rs/night)','Rooms','Available',''],L('r').map((r,k)=>[r.t,r.c,r.s,r.n,ok?avail(r.t,r.n):'Select dates',`<button onclick="book(${k})">Book</button>`]));
+ $('st').innerHTML=tb(['Suite','Normal','Seasonal','Rooms',''],L('r').map((r,k)=>[r.t,r.c,r.s,r.n,`<button onclick="cost(${k})">Edit cost</button>`]));
+ $('bt').innerHTML=tb(['Room boy','Status',''],L('w').map((x,k)=>[x.n,x.free?'Available':'Busy',`<button onclick="tog(${k})">Change</button>`]));
+ $('cu').innerHTML=tb(['Customer','Phone','Suite','Check-in','Check-out','Rate','Total','Room boy'],L('b').map(x=>[x.c,x.ph,x.t,x.i,x.o,x.sz?'Seasonal':'Normal',x.tot,x.boy]))}
+show()
+</script></body></html>

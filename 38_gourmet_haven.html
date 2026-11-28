@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gourmet Haven</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}</style></head><body>
+<h2 style="font-family:Georgia">Gourmet Haven - Fine Dining</h2>
+<div><button onclick=go('home')>Home</button><button onclick=go('menu')>Menu</button><button onclick=go('res')>Reservation</button><button onclick=go('off')>Offers &amp; Events</button><button onclick=go('about')>About Us</button><button onclick=go('rev')>Reviews</button><button onclick=go('con')>Contact</button></div>
+<div id=home class=s><div id=car style="color:#fff;text-align:center;padding:50px 10px"></div>
+<p style="text-align:center;font-family:Georgia"><i>"Where every meal becomes a memory."</i></p></div>
+<div id=menu class=s hidden><h3>Our Menu</h3><div id=mc></div><div id=ml></div></div>
+<div id=res class=s hidden><h3>Reserve a Table</h3><input id=rn placeholder=Name><input id=rp placeholder=Phone><br>Date <input id=rd type=date> Time <input id=rt type=time> Guests <input id=rg type=number value=2 style=width:60px><br><button onclick=book()>Book Table</button><p id=rm></p></div>
+<div id=off class=s hidden><h3>Special Offers &amp; Events</h3><div id=ol></div></div>
+<div id=about class=s hidden><h3>About Us</h3><p>Gourmet Haven opened in 2015 with one idea: simple, seasonal food cooked with care. Our concept is modern South Indian and continental fine dining.</p>
+<div class=box><b>Chef Rohan Verma</b> - Head Chef, 15 years of experience in five-star kitchens.</div><div class=box><b>Chef Anjali Pillai</b> - Pastry Chef, known for her dessert tasting menus.</div></div>
+<div id=rev class=s hidden><h3>Testimonials</h3><p>"The best dinner we have had in the city!" - Priya S.</p><p>"Warm service and wonderful food." - Karthik R.</p><p>"Their chocolate dome is unforgettable." - Meena D.</p></div>
+<div id=con class=s hidden><h3>Contact</h3><p>12 Race Course Road, Coimbatore | Phone: 98765 22222 | Email: hello@gourmethaven.example</p>
+<iframe width="100%" height="220" src="https://maps.google.com/maps?q=Race%20Course%20Road%20Coimbatore&output=embed"></iframe><br>
+<input id=cn placeholder=Name><input id=cm placeholder="Enquiry / feedback"><button onclick=send()>Send</button></div>
+<script>
+const $=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem('w38_'+k)||"[]"),S=(k,v)=>localStorage.setItem('w38_'+k,JSON.stringify(v));
+const M={Appetizers:[['Paneer Tikka','Paneer, yogurt, spices',280],['Mushroom Soup','Mushroom, cream, herbs',220]],
+ 'Main Courses':[['Grilled Fish','Fish, lemon, butter, herbs',650],['Veg Biryani','Basmati rice, vegetables, saffron',420],['Chicken Steak','Chicken, pepper sauce, mash',580]],
+ Desserts:[['Chocolate Dome','Dark chocolate, hazelnut',290],['Rasmalai','Milk, cardamom, pistachio',200]]};
+const sl=[['Welcome to Gourmet Haven','#4e342e'],['Our Signature Dishes','#880e4f'],['An Evening to Remember','#1a237e']],offers=['Happy Hour: 20% off on starters, 4 PM to 6 PM','Sunday Brunch buffet at Rs.799 per person','Valentine Special Dinner on 14 February'];
+let k=0;
+function go(id){document.querySelectorAll('.s').forEach(x=>x.hidden=x.id!=id)}
+function rot(){k=(k+1)%3;$('car').style.background=sl[k][1];$('car').innerHTML='<h1 style="font-family:Georgia">'+sl[k][0]+'</h1>'}
+function mcat(c){$('ml').innerHTML=`<h4>${c}</h4><table><tr><th>Dish<th>Ingredients<th>Price (Rs)</tr>`+M[c].map(d=>`<tr><td>${d[0]}<td>${d[1]}<td>${d[2]}</tr>`).join('')+'</table>'}
+function book(){let g=+$('rg').value;if(!$('rn').value||!$('rp').value||!$('rd').value||!$('rt').value||g<1)return alert('Fill all details');
+ let b=L('b');if(b.some(x=>x.d==$('rd').value&&x.t==$('rt').value&&x.g+g>40))return alert('That time is full. Please choose another time.');
+ b.push({n:$('rn').value,p:$('rp').value,d:$('rd').value,t:$('rt').value,g});S('b',b);$('rm').innerText=`Table booked for ${g} on ${$('rd').value} at ${$('rt').value}. Booking no: ${b.length}`}
+function send(){if(!$('cn').value||!$('cm').value)return alert('Enter name and message');let m=L('m');m.push({n:$('cn').value,t:$('cm').value});S('m',m);alert('Thank you!')}
+$('mc').innerHTML=Object.keys(M).map(c=>`<button onclick="mcat('${c}')">${c}</button>`).join('');mcat('Appetizers');
+$('ol').innerHTML=offers.map(x=>`<div class=box>${x}</div>`).join('');
+k=-1;rot();setInterval(rot,3000)
+</script></body></html>

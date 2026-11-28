@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MyProfessionalShowcase</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}</style></head><body>
+<h2>MyProfessionalShowcase - Arun Prakash</h2>
+<div><button onclick=go('home')>Home</button><button onclick=go('about')>About Me</button><button onclick=go('port')>Portfolio</button><button onclick=go('res')>Resume</button><button onclick=go('blog')>Blog</button><button onclick=go('con')>Contact</button></div>
+<div id=home class=s><div class=box style="background:#0d47a1;color:#fff;text-align:center"><h1 style="margin:5px">&#128104;&#8205;&#128187;</h1><h2>Hi, I am Arun Prakash</h2><p>Full Stack Web Developer. I build fast, clean and mobile friendly websites. Career goal: lead product development in a growing team.</p></div>
+<b>Key skills:</b> HTML, CSS, JavaScript, PHP, MySQL, UI design</div>
+<div id=about class=s hidden><h3>About Me</h3><p>I completed B.E. Computer Science in 2022 and have worked for 3 years on web applications for small businesses and start-ups.</p><h3>Testimonials</h3><div id=ts></div></div>
+<div id=port class=s hidden><h3>Portfolio</h3><div id=pl></div></div>
+<div id=res class=s hidden><h3>Resume</h3><button onclick=dl()>Download Resume</button><h4>Career Timeline (click an item)</h4><div id=tl></div></div>
+<div id=blog class=s hidden><h3>Blog</h3><div id=bg></div></div>
+<div id=con class=s hidden><h3>Contact</h3><p>Email: arun@example.com | <a href="https://www.linkedin.com" target=_blank>LinkedIn</a> | <a href="https://github.com" target=_blank>GitHub</a></p>
+<input id=cn placeholder=Name><input id=ce placeholder=Email><br><textarea id=cm rows=3 cols=40 placeholder=Message></textarea><br><button onclick=send()>Send</button></div>
+<script>
+const $=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem('w37_'+k)||"[]"),S=(k,v)=>localStorage.setItem('w37_'+k,JSON.stringify(v));
+const proj=[{n:'Online Shop',t:'HTML, JS, PHP',d:'A shopping site with cart and orders.',u:'https://github.com'},{n:'Task Tracker',t:'JavaScript, localStorage',d:'A to-do app that saves tasks in the browser.',u:'https://github.com'},{n:'Clinic Booking',t:'PHP, MySQL',d:'Appointment booking for a small clinic.',u:'https://github.com'}];
+const tl=[{y:2022,t:'B.E. Computer Science',d:'Graduated with distinction. Final project: library management system.'},{y:2022,t:'Junior Web Developer',d:'Built landing pages and admin panels.'},{y:2024,t:'Full Stack Developer',d:'Led a team of 3 to deliver an e-commerce site.'}];
+const blog=[{t:'Why I like plain JavaScript',x:'Learning plain JavaScript first makes every framework easier to understand.'},{t:'3 tips for a faster website',x:'Compress images, load scripts last, and keep your CSS small.'}];
+const ts=['"Arun delivered the project on time and exceeded expectations." - Client, Chennai','"A reliable and creative teammate." - Colleague'];
+function go(id){document.querySelectorAll('.s').forEach(x=>x.hidden=x.id!=id)}
+function dl(){let t='ARUN PRAKASH - Full Stack Web Developer\n'+tl.map(x=>x.y+' - '+x.t+': '+x.d).join('\n')+'\nSkills: HTML, CSS, JavaScript, PHP, MySQL';
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='Arun_Prakash_Resume.txt';a.click()}
+function tg(id){$(id).hidden=!$(id).hidden}
+function send(){if(!$('cn').value||!$('cm').value)return alert('Enter name and message');let m=L('m');m.push({n:$('cn').value,e:$('ce').value,t:$('cm').value});S('m',m);alert('Message sent. Thank you!');$('cm').value=''}
+$('ts').innerHTML=ts.map(x=>`<p>${x}</p>`).join('');
+$('pl').innerHTML=proj.map(x=>`<div class=box><b>${x.n}</b> (${x.t})<br>${x.d}<br><a href="${x.u}" target=_blank>Source code / demo</a></div>`).join('');
+$('tl').innerHTML=tl.map((x,i)=>`<div class=box onclick="tg('t${i}')" style="cursor:pointer"><b>${x.y} - ${x.t}</b><div id=t${i} hidden>${x.d}</div></div>`).join('');
+$('bg').innerHTML=blog.map((x,i)=>`<div class=box onclick="tg('b${i}')" style="cursor:pointer"><b>${x.t}</b><p id=b${i} hidden>${x.x}</p></div>`).join('')
+</script></body></html>

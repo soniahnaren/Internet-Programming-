@@ -1,0 +1,42 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ram Infotech</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}</style></head><body>
+<h2>Ram Infotech - Laptop Sales &amp; Service</h2>
+<div class=box>Customer name <input id=cn> Phone <input id=cp></div>
+<div><button onclick=go('st')>Online Store</button><button onclick=go('sv')>Service Center</button><button onclick=go('rn')>Rental</button><button onclick=go('in')>About / FAQ / Contact</button><button onclick=go('ad')>Admin</button></div>
+<div id=st class=s><h3>Laptops</h3><div id=lt></div></div>
+<div id=sv class=s hidden><h3>Schedule a Repair</h3><input id=sm placeholder="Laptop model"><input id=si placeholder="Problem"><input id=sd type=date><button onclick=book()>Schedule</button>
+<h3>Track Service Status</h3><button onclick=track()>Track my services (by phone above)</button><div id=tr></div>
+<p><b>Troubleshooting:</b> restart the laptop, check the charger, remove external devices, then update drivers.</p></div>
+<div id=rn class=s hidden><h3>Laptop Rental Agreement</h3><p>Use the Rent button in the Online Store. Your agreement appears here.</p><div id=ag class=box></div></div>
+<div id=in class=s hidden><h3>About Us</h3><p>Ram Infotech sells and services laptops since 2010.</p><h3>FAQ</h3><p><b>Warranty?</b> 1 year on all new laptops.<br><b>Repair time?</b> 2 to 5 working days.</p><h3>Contact</h3><p>Ram Infotech, Coimbatore. Phone: 98765 00000</p></div>
+<div id=ad class=s hidden><div id=lg class=box>Username <input id=u> Password <input id=p type=password> <button onclick=login()>Login</button> <button onclick=reg()>Register</button> <small>admin / admin123</small></div>
+<div id=pan hidden><button onclick=logout()>Logout</button>
+<div class=box><h4>Add Laptop</h4><input id=am placeholder=Model><input id=ac placeholder=Configuration><input id=ap type=number placeholder=Price><input id=ar type=number placeholder="Rent/month"><input id=as type=number placeholder=Stock><button onclick=addL()>Add</button></div>
+<div class=box><h4>Stock Maintenance</h4><div id=sk></div></div>
+<div class=box><h4>Service Requests</h4><div id=sr></div></div>
+<div class=box><h4>Customer Information</h4><div id=cu></div></div></div></div>
+<script>
+const K='w32_',$=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem(K+k)||"[]"),S=(k,v)=>localStorage.setItem(K+k,JSON.stringify(v));
+const T=()=>new Date().toISOString().slice(0,10),tb=(h,r)=>'<table><tr><th>'+h.join('<th>')+'</tr>'+r.map(x=>'<tr><td>'+x.join('<td>')+'</tr>').join('')+'</table>';
+if(!L('a').length){S('a',[{u:'admin',p:'admin123'}]);S('l',[{m:'Dell Inspiron 15',c:'i5, 8GB RAM, 512GB SSD',p:55000,r:2500,s:5},{m:'HP Pavilion 14',c:'Ryzen 5, 16GB RAM, 512GB SSD',p:62000,r:3000,s:4},{m:'Lenovo IdeaPad 3',c:'i3, 8GB RAM, 256GB SSD',p:38000,r:1800,s:6}])}
+const who=()=>$('cn').value&&$('cp').value?1:alert('Enter customer name and phone at the top');
+function go(id){document.querySelectorAll('.s').forEach(x=>x.hidden=x.id!=id);show()}
+function buy(i){if(!who())return;let l=L('l'),x=l[i];if(x.s<1)return alert('Out of stock');x.s--;S('l',l);
+ let b=L('b');b.push({c:$('cn').value,ph:$('cp').value,m:x.m,p:x.p,d:T()});S('b',b);alert('Purchased '+x.m);show()}
+function rent(i){if(!who())return;let mo=+prompt('Rent for how many months?'),l=L('l'),x=l[i];if(!mo||x.s<1)return alert('Invalid months or out of stock');x.s--;S('l',l);
+ let r=L('r'),c=$('cn').value;r.push({c,ph:$('cp').value,m:x.m,mo,t:mo*x.r,d:T()});S('r',r);
+ $('ag').innerHTML=`<b>RENTAL AGREEMENT</b><br>${c} rents ${x.m} for ${mo} months at Rs.${x.r}/month (total Rs.${mo*x.r}) from ${T()}.<br>The laptop must be returned in good condition. Damage charges apply.`;go('rn')}
+function book(){if(!who())return;let s=L('s');s.push({id:'SV'+(s.length+1),c:$('cn').value,ph:$('cp').value,m:$('sm').value,i:$('si').value,d:$('sd').value,st:'Scheduled'});S('s',s);alert('Service scheduled. Id: SV'+s.length)}
+function track(){$('tr').innerHTML=tb(['Id','Model','Problem','Date','Status'],L('s').filter(x=>x.ph==$('cp').value).map(x=>[x.id,x.m,x.i,x.d,x.st]))}
+function reg(){let a=L('a');if(!$('u').value||!$('p').value||a.some(x=>x.u==$('u').value))return alert('Enter a new username and password');a.push({u:$('u').value,p:$('p').value});S('a',a);alert('Admin registered')}
+function login(){if(!L('a').some(x=>x.u==$('u').value&&x.p==$('p').value))return alert('Invalid login');localStorage.w32_in=1;show()}
+function logout(){localStorage.removeItem('w32_in');show()}
+function addL(){let l=L('l');l.push({m:$('am').value,c:$('ac').value,p:+$('ap').value,r:+$('ar').value,s:+$('as').value});S('l',l);show()}
+function more(i){let l=L('l');l[i].s+=+prompt('Add how many units?')||0;S('l',l);show()}
+function stat(i,v){let s=L('s');s[i].st=v;S('s',s);show()}
+function show(){let on=localStorage.w32_in,l=L('l');$('lg').hidden=!!on;$('pan').hidden=!on;
+ $('lt').innerHTML=tb(['Model','Configuration','Price (Rs)','Rent/month','Stock',''],l.map((x,i)=>[x.m,x.c,x.p,x.r,x.s,`<button onclick="buy(${i})">Buy</button><button onclick="rent(${i})">Rent</button>`]));
+ $('sk').innerHTML=tb(['Model','Stock',''],l.map((x,i)=>[x.m,x.s,`<button onclick="more(${i})">Add stock</button>`]));
+ $('sr').innerHTML=tb(['Id','Customer','Model','Problem','Status'],L('s').map((x,i)=>[x.id,x.c,x.m,x.i,`<select onchange="stat(${i},this.value)">${['Scheduled','In Repair','Ready','Delivered'].map(v=>`<option${v==x.st?' selected':''}>${v}`).join('')}</select>`]));
+ $('cu').innerHTML='<b>Purchases</b>'+tb(['Customer','Phone','Model','Price','Date'],L('b').map(x=>[x.c,x.ph,x.m,x.p,x.d]))+'<b>Rentals</b>'+tb(['Customer','Phone','Model','Months','Total','Date'],L('r').map(x=>[x.c,x.ph,x.m,x.mo,x.t,x.d]))}
+show()
+</script></body></html>

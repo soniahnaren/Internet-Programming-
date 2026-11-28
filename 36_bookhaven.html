@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BookHaven</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}</style></head><body>
+<h2>BookHaven - Online Bookstore</h2>
+<div><button onclick=go('home')>Home</button><button onclick=go('about')>About Us</button><button onclick=go('cat')>Catalog</button><button onclick=go('contact')>Contact Us</button><button onclick=go('faq')>FAQs</button><button onclick=go('priv')>Privacy Policy</button></div>
+<div id=home class=s><div class=box style="text-align:center"><h3>Bestsellers &amp; New Arrivals</h3><div id=car style="color:#fff;padding:30px"></div>
+<button onclick=slide(-1)>&lt; Prev</button><button onclick=slide(1)>Next &gt;</button></div>
+<input id=hs placeholder="Search books or authors"><button onclick=search()>Search</button><br>
+Categories: <button onclick="genre('Fiction')">Fiction</button><button onclick="genre('Non-fiction')">Non-fiction</button><button onclick="genre('Academic')">Academic</button></div>
+<div id=about class=s hidden><h3>About Us</h3><p>BookHaven was started to bring good books to every reader. We believe in quality, fair prices and friendly service. Our small team of book lovers picks every title.</p></div>
+<div id=cat class=s hidden><h3>Catalog</h3>Genre <select id=fg onchange=list()><option>All<option>Fiction<option>Non-fiction<option>Academic</select>
+Author <input id=fa oninput=list()> Max price <input id=fp type=number style=width:80px oninput=list()><div id=bl></div></div>
+<div id=contact class=s hidden><h3>Contact Us</h3><p>Email: help@bookhaven.example | Phone: 98765 11111 | Store: Gandhipuram, Coimbatore</p>
+<input id=cn placeholder=Name><input id=ce placeholder=Email><br><textarea id=cm rows=3 cols=40 placeholder=Message></textarea><br><button onclick=send()>Send</button></div>
+<div id=faq class=s hidden><h3>FAQs</h3><p><b>How long does shipping take?</b> 3 to 5 working days.</p><p><b>Can I return a book?</b> Yes, within 7 days if it is unused.</p><p><b>How do I change my account details?</b> Log in and open My Account.</p></div>
+<div id=priv class=s hidden><h3>Privacy Policy</h3><p>We collect only your name, contact and order details. We use them to process orders and answer queries. We never sell your data and we protect it with care.</p></div>
+<script>
+const $=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem('w36b_'+k)||"[]"),S=(k,v)=>localStorage.setItem('w36b_'+k,JSON.stringify(v));
+const B=[{t:'The Silent Harbour',a:'Anita Rao',g:'Fiction',p:350,c:'#6a1b9a'},{t:'Midnight in Madurai',a:'Karthik Sen',g:'Fiction',p:299,c:'#c62828'},{t:'Think Small, Win Big',a:'R. Mehta',g:'Non-fiction',p:420,c:'#2e7d32'},
+ {t:'The Story of Money',a:'S. Iyer',g:'Non-fiction',p:380,c:'#ef6c00'},{t:'Basics of Physics',a:'Dr. P. Kumar',g:'Academic',p:550,c:'#1565c0'},{t:'Introduction to Algorithms',a:'L. Fernandes',g:'Academic',p:650,c:'#37474f'},
+ {t:'Garden of Letters',a:'Meera Nair',g:'Fiction',p:275,c:'#ad1457'},{t:'Habits of Focus',a:'A. Thomas',g:'Non-fiction',p:320,c:'#00695c'}];
+let i=0;
+function go(id){document.querySelectorAll('.s').forEach(x=>x.hidden=x.id!=id)}
+function slide(n){i=(i+n+4)%4;let b=B[i];$('car').style.background=b.c;$('car').innerHTML=`<h2>${b.t}</h2>${b.a} - Rs.${b.p}`}
+function list(){let g=$('fg').value,a=$('fa').value.toLowerCase(),p=+$('fp').value||1e9;
+ $('bl').innerHTML='<table><tr><th>Title<th>Author<th>Genre<th>Price (Rs)</tr>'+B.filter(b=>(g=='All'||b.g==g)&&b.a.toLowerCase().includes(a)&&b.p<=p).map(b=>`<tr><td>${b.t}<td>${b.a}<td>${b.g}<td>${b.p}</tr>`).join('')+'</table>'}
+function genre(g){go('cat');$('fg').value=g;$('fa').value='';list()}
+function search(){let k=$('hs').value.toLowerCase();go('cat');$('fg').value='All';$('fa').value='';list();
+ $('bl').innerHTML='<table>'+B.filter(b=>(b.t+b.a).toLowerCase().includes(k)).map(b=>`<tr><td>${b.t}<td>${b.a}<td>${b.g}<td>${b.p}</tr>`).join('')+'</table>'}
+function send(){if(!$('cn').value||!$('cm').value)return alert('Enter name and message');let m=L('m');m.push({n:$('cn').value,e:$('ce').value,t:$('cm').value});S('m',m);alert('Thank you! We will reply soon.');$('cm').value=''}
+slide(0);setInterval(()=>slide(1),3000);list()
+</script></body></html>

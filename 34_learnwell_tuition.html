@@ -1,0 +1,50 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>LearnWell Tuition Centre</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}</style></head><body>
+<h2>LearnWell Tuition Centre</h2>
+<div class=box><h3>Announcements</h3><div id=an></div></div>
+<div class=box><h3>Course Offerings</h3><div id=co></div></div>
+<div id=lg class=box><h3>Login / Registration</h3>Username <input id=u> Password <input id=p type=password>
+<select id=r><option>Student<option>Teacher<option>Admin</select> Teacher subject <select id=rs></select><br>
+<button onclick=login()>Login</button> <button onclick=reg()>Register</button> <small>Admin: admin / admin123</small></div>
+<div id=app hidden><p>Welcome <b id=w></b> <button onclick=logout()>Logout</button></p>
+<div id=A hidden><div class=box><h4>Post Announcement</h4><input id=at><button onclick=ann()>Post</button></div>
+<div class=box><h4>Add Subject</h4><input id=sn placeholder=Subject><input id=sd placeholder="Duration"><input id=sf type=number placeholder=Fees><select id=sm><option>Online<option>Offline<option>Both</select><button onclick=addS()>Add</button></div>
+<div class=box><h4>Teachers</h4><div id=tt></div></div>
+<div class=box><h4>Students - Fees</h4><select id=ps></select><input id=pa type=number placeholder=Amount><button onclick=pay()>Record Fee Paid</button><div id=st></div></div>
+<div class=box><h4>Fee Report</h4><select id=fr onchange=show()><option value=7>Monthly<option value=4>Yearly</select><div id=fe></div></div>
+<div class=box><h4>Feedback Report</h4><div id=fb></div><h4>Maintenance Requests</h4><div id=rq></div></div></div>
+<div id=T hidden class=box><h4>My Students and Feedback</h4><div id=ts></div></div>
+<div id=U hidden><div class=box><h4>Enrol in Subject</h4><select id=es></select><button onclick=enrol()>Enrol</button><div id=ms></div></div>
+<div class=box><h4>Feedback</h4><select id=fs></select><input id=ft placeholder=Feedback><button onclick=feed()>Send</button>
+<h4>Maintenance Request</h4><input id=rt placeholder="Issue"><button onclick=req()>Send</button></div></div></div>
+<script>
+const K='w34_',$=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem(K+k)||"[]"),S=(k,v)=>localStorage.setItem(K+k,JSON.stringify(v));
+const T=()=>new Date().toISOString().slice(0,10),me=()=>JSON.parse(localStorage.w34_cur||'null'),tb=(h,r)=>'<table><tr><th>'+h.join('<th>')+'</tr>'+r.map(x=>'<tr><td>'+x.join('<td>')+'</tr>').join('')+'</table>';
+if(!L('s').length){S('s',[{n:'Maths',d:'6 months',f:6000,m:'Offline'},{n:'Science',d:'6 months',f:6000,m:'Online'},{n:'English',d:'3 months',f:3000,m:'Both'}]);S('n',[{t:'Classes start on the 1st of next month',d:T()}])}
+const add=(k,o)=>{let a=L(k);a.push(o);S(k,a);show()};
+function reg(){let u=$('u').value,r=$('r').value,us=L('u');if(!u||!$('p').value||r=='Admin'||us.some(x=>x.u==u))return alert('Enter a new username and password (Admin cannot register)');
+ us.push({u,p:$('p').value,r,sub:$('rs').value});S('u',us);alert('Registered. Please login')}
+function login(){let u=$('u').value,p=$('p').value,r=$('r').value;
+ if(!(r=='Admin'?u=='admin'&&p=='admin123':L('u').some(x=>x.u==u&&x.p==p&&x.r==r)))return alert('Invalid login');
+ localStorage.w34_cur=JSON.stringify({u,r});show()}
+function logout(){localStorage.removeItem('w34_cur');show()}
+const ann=()=>add('n',{t:$('at').value,d:T()}),addS=()=>add('s',{n:$('sn').value,d:$('sd').value,f:+$('sf').value,m:$('sm').value}),pay=()=>add('p',{u:$('ps').value,a:+$('pa').value,d:T()});
+const enrol=()=>L('e').some(x=>x.u==me().u&&x.s==$('es').value)?alert('Already enrolled'):add('e',{u:me().u,s:$('es').value});
+const feed=()=>add('f',{u:me().u,s:$('fs').value,t:$('ft').value,d:T()}),req=()=>add('q',{u:me().u,t:$('rt').value,d:T()});
+function show(){let m=me(),S1=L('s'),op=S1.map(x=>`<option>${x.n}`).join('');
+ $('lg').hidden=!!m;$('app').hidden=!m;
+ $('an').innerHTML=L('n').map(x=>`<p>${x.d}: ${x.t}</p>`).join('');
+ $('co').innerHTML=tb(['Subject','Duration','Fees (Rs)','Mode'],S1.map(x=>[x.n,x.d,x.f,x.m]));
+ $('rs').innerHTML=$('es').innerHTML=$('fs').innerHTML=op;
+ if(!m)return;$('w').innerText=m.u+' ('+m.r+')';$('A').hidden=m.r!='Admin';$('T').hidden=m.r!='Teacher';$('U').hidden=m.r!='Student';
+ let stu=L('u').filter(x=>x.r=='Student'),paid=u=>L('p').filter(x=>x.u==u).reduce((s,x)=>s+x.a,0),due=u=>L('e').filter(x=>x.u==u).reduce((s,x)=>s+S1.find(y=>y.n==x.s).f,0)-paid(u);
+ if(m.r=='Admin'){$('ps').innerHTML=stu.map(x=>`<option>${x.u}`).join('');
+  $('tt').innerHTML=tb(['Teacher','Subject'],L('u').filter(x=>x.r=='Teacher').map(x=>[x.u,x.sub]));
+  $('st').innerHTML=tb(['Student','Subjects','Fees paid','Fees due'],stu.map(x=>[x.u,L('e').filter(y=>y.u==x.u).map(y=>y.s).join(', '),paid(x.u),due(x.u)]));
+  let n=+$('fr').value,key=T().slice(0,n),ps=L('p').filter(x=>x.d.slice(0,n)==key);
+  $('fe').innerHTML=tb(['Student','Amount','Date'],ps.map(x=>[x.u,x.a,x.d]))+'<b>Total collected: Rs.'+ps.reduce((s,x)=>s+x.a,0)+'</b>';
+  $('fb').innerHTML=tb(['Student','Subject','Feedback','Date'],L('f').map(x=>[x.u,x.s,x.t,x.d]));$('rq').innerHTML=tb(['From','Request','Date'],L('q').map(x=>[x.u,x.t,x.d]))}
+ if(m.r=='Teacher'){let sub=L('u').find(x=>x.u==m.u).sub;
+  $('ts').innerHTML=`<b>Subject: ${sub}</b>`+tb(['Student enrolled'],L('e').filter(x=>x.s==sub).map(x=>[x.u]))+tb(['Feedback'],L('f').filter(x=>x.s==sub).map(x=>[x.t]))}
+ if(m.r=='Student')$('ms').innerHTML=tb(['My subject','Fees (Rs)'],L('e').filter(x=>x.u==m.u).map(x=>[x.s,S1.find(y=>y.n==x.s).f]))+`Paid: Rs.${paid(m.u)} | Due: Rs.${due(m.u)}`}
+show()
+</script></body></html>

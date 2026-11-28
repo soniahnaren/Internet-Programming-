@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Online Store</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}</style></head><body>
+<h2>Online Store</h2>
+<div><button onclick=go('shop')>Shop</button><button onclick=go('cart')>Cart (<span id=cc>0</span>)</button><button onclick=go('ord')>My Orders</button><button onclick=go('acc')>Account</button></div>
+<div id=shop class=s><input id=q placeholder=Search oninput=list()> <select id=fc onchange=list()></select> <select id=fb onchange=list()></select> Max price <input id=fp type=number style=width:80px oninput=list()>
+<select id=so onchange=list()><option>Popularity<option>Price: low to high</select><div id=pl></div><div id=pd class=box hidden></div></div>
+<div id=cart class=s hidden><h3>Shopping Cart</h3><div id=ci></div><div class=box><h4>Checkout</h4>Shipping address <input id=ad size=30> Payment <select id=py><option>Cash on delivery<option>UPI<option>Card</select><button onclick=checkout()>Place Order</button></div></div>
+<div id=ord class=s hidden><h3>My Orders</h3><div id=ol></div><h4>Email notifications</h4><div id=em></div></div>
+<div id=acc class=s hidden><div id=lg class=box>Username <input id=u> Password <input id=p type=password> <button onclick=login()>Login</button> <button onclick=reg()>Register</button></div>
+<div id=ai hidden>Logged in as <b id=an></b> <button onclick=logout()>Logout</button></div></div>
+<script>
+const K='w39_',$=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem(K+k)||"[]"),S=(k,v)=>localStorage.setItem(K+k,JSON.stringify(v));
+const P=[{id:1,n:'Wireless Earbuds',c:'Electronics',b:'Sonic',p:2999,pop:90,s:10,o:['Black','White'],d:'20 hours battery, touch controls'},{id:2,n:'Smart Watch',c:'Electronics',b:'Sonic',p:4999,pop:80,s:5,o:['Black','Silver'],d:'Heart rate and step tracking'},
+ {id:3,n:'Bluetooth Speaker',c:'Electronics',b:'Beatz',p:1999,pop:70,s:0,o:['Red','Blue'],d:'Waterproof, 10 hours playtime'},{id:4,n:'Cotton T-Shirt',c:'Clothing',b:'Urban',p:599,pop:95,s:20,o:['S','M','L'],d:'Soft 100% cotton'},
+ {id:5,n:'Denim Jacket',c:'Clothing',b:'Urban',p:2199,pop:60,s:8,o:['M','L','XL'],d:'Classic blue denim'},{id:6,n:'Leather Wallet',c:'Accessories',b:'Craft',p:799,pop:75,s:15,o:['Brown','Black'],d:'Six card slots'},
+ {id:7,n:'Sunglasses',c:'Accessories',b:'Shade',p:1299,pop:65,s:12,o:['Black','Tortoise'],d:'UV400 protection'},{id:8,n:'Backpack',c:'Accessories',b:'Craft',p:1799,pop:85,s:9,o:['Grey','Navy'],d:'25 litre, laptop pocket'}];
+const ST=['Placed','Shipped','Out for delivery','Delivered'],me=()=>localStorage.w39_cur,tb=(h,r)=>'<table><tr><th>'+h.join('<th>')+'</tr>'+r.map(x=>'<tr><td>'+x.join('<td>')+'</tr>').join('')+'</table>';
+const mail=(u,t)=>{let e=L('e');e.push({u,t});S('e',e)};
+function go(id){document.querySelectorAll('.s').forEach(x=>x.hidden=x.id!=id);show()}
+function list(){let q=$('q').value.toLowerCase(),c=$('fc').value,b=$('fb').value,mx=+$('fp').value||1e9;
+ let a=P.filter(x=>x.n.toLowerCase().includes(q)&&(c=='All'||x.c==c)&&(b=='All'||x.b==b)&&x.p<=mx);
+ a.sort($('so').value=='Popularity'?(x,y)=>y.pop-x.pop:(x,y)=>x.p-y.p);
+ $('pl').innerHTML=tb(['Product','Category','Brand','Price (Rs)','Availability'],a.map(x=>[`<a href=# onclick="detail(${x.id});return false">${x.n}</a>`,x.c,x.b,x.p,x.s?'In stock':'Out of stock']))}
+function detail(id){let x=P.find(y=>y.id==id);$('pd').hidden=false;
+ $('pd').innerHTML=`<h3>${x.n}</h3><p>${x.d}<br>Price: Rs.${x.p} | ${x.s?x.s+' available':'Out of stock'}</p>Option <select id=po>${x.o.map(o=>`<option>${o}`).join('')}</select> Qty <input id=pq type=number value=1 min=1 style=width:60px> <button onclick="add(${id})">Add to Cart</button>`}
+function add(id){let x=P.find(y=>y.id==id),q=+$('pq').value,o=$('po').value,c=L('c');if(!x.s)return alert('Out of stock');
+ let f=c.find(y=>y.id==id&&y.o==o);f?f.q+=q:c.push({id,o,q});S('c',c);show()}
+function setQ(i,v){let c=L('c');c[i].q=+v;if(c[i].q<1)c.splice(i,1);S('c',c);show()}
+function rm(i){let c=L('c');c.splice(i,1);S('c',c);show()}
+function clr(){S('c',[]);show()}
+const total=()=>L('c').reduce((s,x)=>s+x.q*P.find(y=>y.id==x.id).p,0);
+function checkout(){let c=L('c'),u=me();if(!u)return alert('Please login first (Account menu)');if(!c.length||!$('ad').value)return alert('Cart is empty or address missing');
+ let o=L('o'),id=o.length+1;o.push({id,u,items:c.map(x=>P.find(y=>y.id==x.id).n+' ('+x.o+') x'+x.q).join(', '),tot:total(),ad:$('ad').value,py:$('py').value,st:0,d:new Date().toLocaleDateString()});S('o',o);
+ mail(u,`Order #${id} confirmed. Total Rs.${total()}.`);S('c',[]);alert('Order placed! Order no '+id);go('ord')}
+function next(id){let o=L('o'),x=o.find(y=>y.id==id);if(x.st<3){x.st++;S('o',o);mail(x.u,`Order #${id} status: ${ST[x.st]}`)}show()}
+function reg(){let u=$('u').value,us=L('u');if(!u||!$('p').value||us.some(x=>x.u==u))return alert('Enter a new username and password');us.push({u,p:$('p').value});S('u',us);alert('Registered. Please login')}
+function login(){if(!L('u').some(x=>x.u==$('u').value&&x.p==$('p').value))return alert('Invalid login');localStorage.w39_cur=$('u').value;show()}
+function logout(){localStorage.removeItem('w39_cur');show()}
+function show(){let c=L('c'),u=me();$('cc').innerText=c.reduce((s,x)=>s+x.q,0);$('lg').hidden=!!u;$('ai').hidden=!u;$('an').innerText=u||'';
+ $('ci').innerHTML=tb(['Product','Option','Price','Qty','Subtotal',''],c.map((x,i)=>{let p=P.find(y=>y.id==x.id);return[p.n,x.o,p.p,`<input type=number value=${x.q} style=width:60px onchange="setQ(${i},this.value)">`,p.p*x.q,`<button onclick="rm(${i})">Remove</button>`]}))+`<p><b>Total: Rs.${total()}</b> <button onclick=clr()>Clear Cart</button></p>`;
+ $('ol').innerHTML=tb(['No','Items','Total','Payment','Status',''],L('o').filter(x=>x.u==u).map(x=>[x.id,x.items,x.tot,x.py,ST[x.st],x.st<3?`<button onclick="next(${x.id})">Update status (demo)</button>`:'']));
+ $('em').innerHTML=L('e').filter(x=>x.u==u).map(x=>`<p>Email to ${x.u}: ${x.t}</p>`).join('')}
+$('fc').innerHTML='<option>All'+[...new Set(P.map(x=>x.c))].map(x=>`<option>${x}`).join('');$('fb').innerHTML='<option>All'+[...new Set(P.map(x=>x.b))].map(x=>`<option>${x}`).join('');
+list();show()
+</script></body></html>

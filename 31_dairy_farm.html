@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ko-Matha Dairy Farm</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}</style></head><body>
+<h2>Ko-Matha Dairy Farm</h2>
+<div><button onclick=go('pr')>Products</button><button onclick=go('fa')>Farm</button><button onclick=go('or')>Order Online</button><button onclick=go('ab')>About Us</button><button onclick=go('co')>Contact</button><button onclick=go('ad')>Admin</button></div>
+<div id=pr class=s><h3>Products (fresh A1 cow milk products)</h3><div id=pt></div></div>
+<div id=fa class=s hidden><h3>Our Farm</h3><p>Our cows are Indian A1 breeds, known for rich, nutritious milk. Cows are fed natural fodder, milked by machine and the milk is chilled within one hour to keep it fresh.</p></div>
+<div id=or class=s hidden><h3>Order Online</h3>Name <input id=cn> Phone <input id=cp><br><select id=op></select> Qty <input id=oq type=number value=1 style=width:60px> Delivery date <input id=od type=date> <button onclick=order()>Order</button><p id=om></p></div>
+<div id=ab class=s hidden><h3>About Us</h3><p>Ko-Matha Dairy Farm started in 2005 with 10 cows. Our values are purity, transparency and care for our cattle.</p></div>
+<div id=co class=s hidden><h3>Contact</h3><p>Ko-Matha Dairy Farm, Coimbatore. Phone: 98765 43210</p><input id=mn placeholder=Name><input id=mm placeholder=Message><button onclick=msg()>Send</button></div>
+<div id=ad class=s hidden>
+<div id=lg class=box>Username <input id=u> Password <input id=p type=password> <button onclick=login()>Login</button> <button onclick=reg()>Register</button> <small>admin / admin123</small></div>
+<div id=pan hidden><button onclick=logout()>Logout</button>
+<div class=box><h4>Stock Entry</h4><select id=sp></select><input id=sq type=number placeholder=Quantity><button onclick=stock()>Add Stock</button></div>
+<div class=box><h4>Reports</h4><select id=rp onchange=rep()><option value=10>Daily<option value=7>Monthly<option value=4>Yearly</select><div id=rr></div></div>
+<div class=box><h4>Customer Purchase Details</h4><div id=cu></div></div>
+<div class=box><h4>Milk Vendors</h4><input id=vn placeholder=Vendor><input id=vp placeholder=Phone><input id=vl type=number placeholder="Litres/day"><button onclick=addV()>Add</button><div id=vt></div></div>
+<div class=box><h4>Cow Details</h4><input id=cg placeholder="Tag no"><input id=cb placeholder=Breed><input id=ca type=number placeholder="Age (yrs)"><button onclick=addC()>Add</button><div id=ct></div></div></div></div>
+<script>
+const K='w31_',$=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem(K+k)||"[]"),S=(k,v)=>localStorage.setItem(K+k,JSON.stringify(v));
+const T=()=>new Date().toISOString().slice(0,10),tb=(h,r)=>'<table><tr><th>'+h.join('<th>')+'</tr>'+r.map(x=>'<tr><td>'+x.join('<td>')+'</tr>').join('')+'</table>';
+const P=[{n:'Milk (1 L)',p:60},{n:'Curd (500 g)',p:40},{n:'Cova-Sweet (250 g)',p:120},{n:'Butter (200 g)',p:110},{n:'Ghee (500 ml)',p:350}];
+if(!L('a').length){S('a',[{u:'admin',p:'admin123'}]);S('k',P.map(x=>({d:T(),n:x.n,q:50})))}
+const left=n=>L('k').filter(x=>x.n==n).reduce((s,x)=>s+x.q,0)-L('o').filter(x=>x.n==n).reduce((s,x)=>s+x.q,0);
+function go(id){document.querySelectorAll('.s').forEach(x=>x.hidden=x.id!=id);show()}
+function order(){let q=+$('oq').value,x=P[$('op').selectedIndex];
+ if(!$('cn').value||!$('cp').value||q<1||!$('od').value)return alert('Fill all order details');
+ if(left(x.n)<q)return alert('Only '+left(x.n)+' in stock');
+ let o=L('o');o.push({d:T(),c:$('cn').value,ph:$('cp').value,n:x.n,q,dd:$('od').value,t:q*x.p});S('o',o);
+ $('om').innerText='Order placed! Total Rs.'+q*x.p+', delivery on '+$('od').value;show()}
+function msg(){let m=L('m');m.push({n:$('mn').value,t:$('mm').value});S('m',m);alert('Message sent')}
+function reg(){let a=L('a');if(!$('u').value||!$('p').value||a.some(x=>x.u==$('u').value))return alert('Enter a new username and password');a.push({u:$('u').value,p:$('p').value});S('a',a);alert('Admin registered')}
+function login(){if(!L('a').some(x=>x.u==$('u').value&&x.p==$('p').value))return alert('Invalid login');localStorage.w31_in=1;show()}
+function logout(){localStorage.removeItem('w31_in');show()}
+function stock(){let k=L('k');k.push({d:T(),n:P[$('sp').selectedIndex].n,q:+$('sq').value});S('k',k);show()}
+function addV(){let v=L('v');v.push([$('vn').value,$('vp').value,$('vl').value]);S('v',v);show()}
+function addC(){let c=L('c');c.push([$('cg').value,$('cb').value,$('ca').value]);S('c',c);show()}
+function rep(){let n=+$('rp').value,key=T().slice(0,n),k=L('k').filter(x=>x.d.slice(0,n)==key),o=L('o').filter(x=>x.d.slice(0,n)==key);
+ $('rr').innerHTML=tb(['Product','Stock added','Sold','Sales (Rs)'],P.map(x=>{let s=o.filter(y=>y.n==x.n);return[x.n,k.filter(y=>y.n==x.n).reduce((a,y)=>a+y.q,0),s.reduce((a,y)=>a+y.q,0),s.reduce((a,y)=>a+y.t,0)]}))}
+function show(){let on=localStorage.w31_in;$('lg').hidden=!!on;$('pan').hidden=!on;
+ $('pt').innerHTML=tb(['Product','Price (Rs)','In stock'],P.map(x=>[x.n,x.p,left(x.n)]));
+ $('op').innerHTML=$('sp').innerHTML=P.map(x=>`<option>${x.n}`).join('');
+ $('cu').innerHTML=tb(['Date','Customer','Phone','Product','Qty','Deliver on','Total'],L('o').map(x=>[x.d,x.c,x.ph,x.n,x.q,x.dd,x.t]));
+ $('vt').innerHTML=tb(['Vendor','Phone','Litres/day'],L('v'));$('ct').innerHTML=tb(['Tag','Breed','Age'],L('c'));rep()}
+show()
+</script></body></html>

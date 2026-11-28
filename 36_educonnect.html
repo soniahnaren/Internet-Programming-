@@ -1,0 +1,42 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EduConnect</title><style>body{font-family:Arial;max-width:760px;margin:20px auto;padding:0 10px}input,select,button,textarea{margin:3px;padding:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}.box{border:1px solid #bbb;padding:10px;margin:10px 0}</style></head><body>
+<h2>EduConnect - Online Teaching Platform</h2>
+<div class=box><h3>Course Catalog &amp; Timetable</h3><div id=ct></div></div>
+<div id=lg class=box><h3>Login / Registration</h3>Username <input id=u> Password <input id=p type=password> Full name <input id=nm>
+<select id=r><option>Student<option>Teacher<option>Admin</select><br><button onclick=login()>Login</button> <button onclick=reg()>Register (Student / Teacher)</button> <small>Admin: admin / admin123</small></div>
+<div id=app hidden><p>Welcome <b id=w></b> <button onclick=logout()>Logout</button></p>
+<div id=A hidden class=box><h4>Subject Allocation (with time)</h4><input id=sn placeholder=Subject><select id=st></select>
+<select id=sd><option>Mon<option>Tue<option>Wed<option>Thu<option>Fri<option>Sat</select><input id=sm type=time><input id=sf type=number placeholder="Fee (Rs)"><button onclick=alloc()>Allocate</button>
+<div id=al></div><div id=us></div></div>
+<div id=T hidden class=box><h4>My Classes</h4><div id=tc></div></div>
+<div id=U hidden class=box><h4>Subject Registration</h4><select id=ss></select><button onclick=join()>Register</button><h4>My Timetable</h4><div id=mt></div></div></div>
+<script>
+const K='w36_',$=i=>document.getElementById(i),L=k=>JSON.parse(localStorage.getItem(K+k)||"[]"),S=(k,v)=>localStorage.setItem(K+k,JSON.stringify(v));
+const me=()=>JSON.parse(localStorage.w36_cur||'null'),D=['Mon','Tue','Wed','Thu','Fri','Sat'],tb=(h,r)=>'<table><tr><th>'+h.join('<th>')+'</tr>'+r.map(x=>'<tr><td>'+x.join('<td>')+'</tr>').join('')+'</table>';
+const sorted=a=>a.slice().sort((x,y)=>D.indexOf(x.d)-D.indexOf(y.d)||x.tm.localeCompare(y.tm)),al=id=>L('al').find(x=>x.id==id);
+function reg(){let u=$('u').value,r=$('r').value,us=L('u');if(!u||!$('p').value||r=='Admin'||us.some(x=>x.u==u))return alert('Enter a new username and password (Admin cannot register)');
+ us.push({u,p:$('p').value,r,nm:$('nm').value||u});S('u',us);alert(r+' registered. Please login')}
+function login(){let u=$('u').value,p=$('p').value,r=$('r').value;
+ if(!(r=='Admin'?u=='admin'&&p=='admin123':L('u').some(x=>x.u==u&&x.p==p&&x.r==r)))return alert('Invalid login');
+ localStorage.w36_cur=JSON.stringify({u,r});show()}
+function logout(){localStorage.removeItem('w36_cur');show()}
+function alloc(){let a=L('al'),t=$('st').value,d=$('sd').value,tm=$('sm').value;
+ if(!$('sn').value||!t||!tm)return alert('Enter subject, teacher and time');
+ if(a.some(x=>x.t==t&&x.d==d&&x.tm==tm))return alert('Time clash: this teacher already has a class at that time');   // time management
+ a.push({id:Date.now(),s:$('sn').value,t,d,tm,f:+$('sf').value});S('al',a);show()}
+function del(id){S('al',L('al').filter(x=>x.id!=id));S('rg',L('rg').filter(x=>x.id!=id));show()}
+function join(){let m=me(),id=+$('ss').value,c=al(id),mine=L('rg').filter(x=>x.u==m.u).map(x=>al(x.id));
+ if(!c)return alert('No subject selected');
+ if(mine.some(x=>x.id==id))return alert('Already registered');
+ if(mine.some(x=>x.d==c.d&&x.tm==c.tm))return alert('Time clash with another subject you registered');
+ let r=L('rg');r.push({u:m.u,id});S('rg',r);show()}
+function show(){let m=me(),A=sorted(L('al')),us=L('u');$('lg').hidden=!!m;$('app').hidden=!m;
+ $('ct').innerHTML=tb(['Subject','Teacher','Day','Time','Fee (Rs)'],A.map(x=>[x.s,x.t,x.d,x.tm,x.f]));
+ if(!m)return;$('w').innerText=m.u+' ('+m.r+')';$('A').hidden=m.r!='Admin';$('T').hidden=m.r!='Teacher';$('U').hidden=m.r!='Student';
+ if(m.r=='Admin'){$('st').innerHTML=us.filter(x=>x.r=='Teacher').map(x=>`<option value=${x.u}>${x.nm}`).join('');
+  $('al').innerHTML=tb(['Subject','Teacher','Day','Time','Students',''],A.map(x=>[x.s,x.t,x.d,x.tm,L('rg').filter(y=>y.id==x.id).length,`<button onclick="del(${x.id})">Delete</button>`]));
+  $('us').innerHTML=tb(['Username','Name','Role'],us.map(x=>[x.u,x.nm,x.r]))}
+ if(m.r=='Teacher')$('tc').innerHTML=tb(['Subject','Day','Time','Registered students'],A.filter(x=>x.t==m.u).map(x=>[x.s,x.d,x.tm,L('rg').filter(y=>y.id==x.id).map(y=>y.u).join(', ')||'-']));
+ if(m.r=='Student'){$('ss').innerHTML=A.map(x=>`<option value=${x.id}>${x.s} (${x.d} ${x.tm})`).join('');
+  $('mt').innerHTML=tb(['Subject','Teacher','Day','Time'],sorted(L('rg').filter(x=>x.u==m.u).map(x=>al(x.id)).filter(x=>x)).map(x=>[x.s,x.t,x.d,x.tm]))}}
+show()
+</script></body></html>
